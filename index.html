@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Quiz Party</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ff;--sf:#fff;--ink:#1b1740;--mut:#6b6794;--ac:#5b3df5;--acink:#fff;--gold:#ffb800;--good:#12a05c;--bad:#e5384f;--ln:#d9d4f7;--code:#17143a;--codeink:#e9e6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#110f29;--sf:#1c1946;--ink:#f1eeff;--mut:#a29ed0;--ac:#9a86ff;--acink:#110f29;--gold:#ffc933;--good:#35d08a;--bad:#ff6b81;--ln:#34306b;--code:#0a091c}}
+:root[data-theme="dark"]{--bg:#110f29;--sf:#1c1946;--ink:#f1eeff;--mut:#a29ed0;--ac:#9a86ff;--acink:#110f29;--gold:#ffc933;--good:#35d08a;--bad:#ff6b81;--ln:#34306b;--code:#0a091c}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 18px 48px}
+h1{font-size:clamp(2.1rem,7vw,3.4rem);line-height:1.05;margin:.3em 0 .25em;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.05rem;margin:1.6em 0 .6em;font-weight:700}
+p{margin:0 0 1em;color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ghost{background:none;border:1px solid var(--ln);border-radius:999px;padding:6px 14px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;background:var(--sf);border:2px solid var(--ln);border-radius:18px;font-weight:700;transition:transform .12s}
+.tile[aria-pressed="true"]{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac) inset}
+.tile:active{transform:scale(.97)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:9px 16px;background:var(--sf);border:2px solid var(--ln);border-radius:999px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--ac);color:var(--acink);border-color:var(--ac)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:1.8em}
+.go{background:var(--gold);color:#1b1740;border:0;border-radius:14px;padding:15px 30px;font-weight:800;font-size:1.1rem}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.stage{background:var(--sf);border:2px solid var(--ln);border-radius:22px;padding:20px}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:10px;gap:10px}
+.bar{height:10px;background:var(--ln);border-radius:9px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;width:100%;background:var(--good);transform-origin:left;transition:width .1s linear,background .3s}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.qhead small{color:var(--mut);font-weight:600}
+.q{font-size:1.35rem;line-height:1.25;font-weight:700;margin:0 0 14px}
+pre{margin:0 0 16px;background:var(--code);color:var(--codeink);padding:16px;border-radius:14px;overflow-x:auto;font:400 15px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace}
+.k{color:#ff8fb1}.s{color:#9be8a8}.n{color:#ffd479}.c{color:#8b86b8;font-style:italic}
+.pic{display:flex;justify-content:center;margin:0 0 16px;color:var(--ac)}
+.pic svg{width:min(100%,300px);height:auto}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;background:var(--bg);border:2px solid var(--ln);border-radius:14px;padding:12px 14px;font-weight:600}
+.opt b{display:grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--ln)}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 20%,var(--bg))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,var(--bg))}
+.opt.gone{visibility:hidden}
+.opt:disabled{cursor:default}
+.fb{min-height:1.6em;margin:14px 0 0;font-weight:700}
+.big{font-size:4rem;font-weight:800;line-height:1;margin:.2em 0}
+.stats{display:grid;gap:8px;margin:1em 0}
+.stat{display:flex;align-items:center;gap:12px;background:var(--sf);border:2px solid var(--ln);border-radius:14px;padding:10px 14px}
+.stat span:last-child{margin-left:auto;font-weight:800}
+textarea{width:100%;background:var(--code);color:var(--codeink);border:2px solid var(--ln);border-radius:14px;padding:14px;font:400 15px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;resize:vertical}textarea:focus-visible{outline:3px solid var(--gold)}
+input[type=text]{font:inherit;background:var(--sf);color:var(--ink);border:2px solid var(--ln);border-radius:12px;padding:10px 14px;min-width:0}input[type=text]:focus-visible{outline:3px solid var(--gold)}#jcode{width:9.5ch;text-transform:uppercase;letter-spacing:.1em}.chk{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:.95rem}
+[hidden]{display:none!important}
+.prof{display:flex;align-items:center;gap:14px;background:var(--sf);border:2px solid var(--ln);border-radius:18px;padding:12px 16px;margin:14px 0 4px;flex-wrap:wrap}
+.av{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--ac);color:var(--acink);font-weight:800;font-size:1.5rem}
+.xpbar{height:10px;background:var(--ln);border-radius:9px;overflow:hidden;margin:4px 0}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--gold));transition:width .7s}
+.shelf{margin:8px 0 0}.shelf summary{cursor:pointer;font-weight:700;color:var(--mut);padding:6px 0}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px}
+.bdg{padding:8px 10px;border:2px solid var(--ln);border-radius:12px;font-size:.9rem;background:var(--sf)}
+.bdg b{display:block}.bdg.off{opacity:.45;filter:grayscale(1)}
+.prize{position:relative;overflow:hidden;text-align:center;background:var(--sf);border:2px solid var(--gold);border-radius:22px;padding:18px;margin:12px 0}
+.medal{font-size:4.5rem;line-height:1;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.rwrow{display:flex;gap:18px;justify-content:center;font-size:1.2rem;margin:6px 0}
+.lvup,.newb{margin:.5em 0;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--gold) 25%,var(--sf));border-radius:12px;padding:8px 12px}
+.rw{display:block;margin-top:4px;color:var(--mut);font-weight:600;font-size:.95rem}
+.conf{position:absolute;inset:0;pointer-events:none}
+.conf i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(380px) rotate(540deg);opacity:0}}
+.hearts{font-size:1.3rem;letter-spacing:2px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 0}
+.help{background:var(--gold);color:#1b1740;border:0;border-radius:12px;padding:11px 20px;font-weight:800;font-size:1.05rem;box-shadow:0 3px 0 rgba(0,0,0,.25);animation:glow 2s infinite}
+.help:disabled{opacity:.5;box-shadow:none;cursor:not-allowed;animation:none}
+@keyframes glow{50%{box-shadow:0 3px 0 rgba(0,0,0,.25),0 0 0 7px color-mix(in srgb,var(--gold) 35%,transparent)}}
+.giveup{background:none;border:2px solid var(--bad);color:var(--bad);border-radius:12px;padding:9px 16px;font-weight:700}
+.giveup.sure{background:var(--bad);color:#fff}.giveup:disabled{opacity:.45}
+.chatlog{height:170px;overflow:auto;background:var(--sf);border:2px solid var(--ln);border-radius:14px;padding:8px 12px;font-size:.95rem}
+.chatlog p{margin:3px 0;color:var(--ink);word-break:break-word}.chatlog .sys{color:var(--mut);font-style:italic}.chatlog b{color:var(--ac)}
+.chatq{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chatq .chip{padding:5px 12px}
+#chin{flex:1;min-width:140px}
+.leave{background:var(--bad);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:800;font-size:1rem;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.leave.sure{background:#8f1022;outline:3px solid var(--gold)}
+#mp>.hud:first-child{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:2px solid var(--ln)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.medal,.conf i,.help{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span class="logo"><svg width="44" height="44" viewBox="0 0 48 48" role="img" aria-label="Code Quiz Party logo"><rect width="48" height="48" rx="14" fill="var(--ac)"/><g fill="none" stroke="var(--acink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 11c-3.5 0-4.5 1.8-4.5 4.5V19c0 2-1.2 3.4-3 5 1.8 1.6 3 3 3 5v3.5c0 2.7 1 4.5 4.5 4.5"/><path d="M31 11c3.5 0 4.5 1.8 4.5 4.5V19c0 2 1.2 3.4 3 5-1.8 1.6-3 3-3 5v3.5c0 2.7-1 4.5-4.5 4.5"/></g><path d="M20.5 20.5c0-2.2 1.5-3.5 3.5-3.5s3.5 1.3 3.5 3.3c0 3-3.5 3-3.5 6" fill="none" stroke="#ffc933" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="31.5" r="1.9" fill="#ffc933"/></svg><span>Code Quiz Party</span></span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="ghost" id="snd" aria-label="Sound settings">🔊 Music on</button><button class="ghost" id="theme" aria-label="Switch theme">Theme</button></span></div>
+
+<section id="setup">
+<div class="prof" id="prof"></div>
+<details class="shelf"><summary>My prizes and badges</summary><div id="shelf"></div></details>
+<h1>Pick your languages. Beat the clock.</h1>
+<p>Pick your languages, then pick the parts you want to train, such as functions, libraries or microcontrollers. Then set the time per question. Questions start easy and get harder as the game goes on.</p>
+<h2>Languages</h2><div class="tiles" id="langs"></div>
+<h2>Parts of the language</h2><div class="chips" id="cats"></div>
+<h2>Questions per game</h2><div class="chips" id="cnt"></div>
+<h2>Time per question</h2><div class="chips" id="tm"></div>
+<div class="row"><button class="go" id="start">Start game · 2 ⚡</button><span id="avail" style="color:var(--mut)"></span></div>
+<h2>Play with friends</h2>
+<p>Host a room with the languages, parts, questions and time you picked above. Friends join with your code, or find you with Quick match. Everyone needs to open this page from its share link while signed in.</p>
+<div class="row" style="margin-top:0"><input type="text" id="nick" maxlength="14" placeholder="Your nickname" aria-label="Your nickname" autocomplete="off"></div>
+<div class="row" style="margin-top:12px"><button class="go" id="hostbtn">Host a room</button><button class="go" id="quick">Quick match</button><input type="text" id="jcode" maxlength="6" placeholder="CODE" aria-label="Room code" autocomplete="off"><button class="ghost" id="joinbtn">Join</button></div>
+<label class="chk" style="margin-top:12px"><input type="checkbox" id="pubchk" checked> Let anyone find my room with Quick match</label>
+<p id="mpmsg" style="margin-top:10px" aria-live="polite"></p>
+</section>
+
+<section id="play" hidden>
+<div class="hud"><span id="prog"></span><span id="hearts" class="hearts" aria-label="Hearts left"></span><span id="score"></span></div>
+<div class="bar"><i id="tbar"></i></div>
+<div class="stage">
+<div class="qhead"><span id="qbadge"></span><small id="qmeta"></small></div>
+<p class="q" id="qtext"></p>
+<div class="pic" id="qpic" hidden></div>
+<pre id="qcode" hidden></pre>
+<div class="opts" id="opts"></div>
+<div class="tools"><button class="help" id="fifty" title="Hides two wrong answers. One use per game.">✂️ 50:50 · 1 left</button><button class="giveup" id="surr">🏳️ Surrender</button></div>
+<p class="fb" id="fb" aria-live="polite"></p>
+<div class="row" style="margin-top:8px"><button class="go" id="next" hidden>Next question</button></div>
+</div>
+</section>
+
+<section id="mp" hidden>
+<div class="hud"><span id="mphead"></span><button class="leave" id="mpleave">🚪 Leave room</button></div>
+<div id="mplobby" hidden>
+<p style="margin:0">Room code</p>
+<div class="big" id="mpcode" style="letter-spacing:.12em"></div>
+<p>Share this code, or leave the room public so Quick match finds it.</p>
+<h2>Players</h2><div class="stats" id="mplist"></div>
+<div class="row"><button class="go" id="mpready" hidden>I’m ready ✅</button><button class="go" id="mpstart" hidden>Start game</button><span id="mpwait" style="color:var(--mut)"></span></div>
+</div>
+<div id="mpgame" hidden>
+<div class="hud"><span id="mpprog"></span><span id="mhearts" class="hearts" aria-label="Hearts left"></span><span id="mpscore"></span></div>
+<div class="bar"><i id="mpbar"></i></div>
+<div class="stage">
+<div class="qhead"><span id="mqbadge"></span><small id="mqmeta"></small></div>
+<p class="q" id="mqtext"></p>
+<div class="pic" id="mqpic" hidden></div>
+<pre id="mqcode" hidden></pre>
+<div class="opts" id="mopts"></div>
+<div class="tools"><button class="help" id="mfifty" title="Hides two wrong answers. One use per game.">✂️ 50:50 · 1 left</button><button class="giveup" id="msurr">🏳️ Surrender</button></div>
+<p class="fb" id="mfb" aria-live="polite"></p>
+</div>
+</div>
+<p id="mpnote" hidden>You joined during a question. You will play from the next one.</p>
+<div id="mpend" hidden>
+<h1 id="mpetitle"></h1>
+<div class="prize" id="mprize" hidden></div>
+<div class="row"><button class="go" id="mpagain" hidden>🔁 Play again</button><button class="leave" id="mpleave2">🚪 Leave room</button></div>
+<p id="mpagainnote" style="margin:.6em 0 0;color:var(--mut)" aria-live="polite"></p>
+</div>
+<div id="mpbwrap" hidden><h2>Scoreboard</h2><div class="stats" id="mpboard"></div></div>
+<div id="mpchat" hidden>
+<h2>Chat</h2>
+<div class="chatlog" id="chlog" role="log" aria-live="polite"></div>
+<div class="chatq" id="chq"><button class="chip" data-m="👍">👍</button><button class="chip" data-m="😂">😂</button><button class="chip" data-m="🔥">🔥</button><button class="chip" data-m="GG">GG</button><button class="chip" data-m="Good luck!">Good luck!</button><button class="chip" data-m="So close!">So close!</button></div>
+<div class="row" style="margin-top:8px"><input type="text" id="chin" maxlength="120" placeholder="Say something nice…" aria-label="Chat message" autocomplete="off"><button class="go" id="chsend" style="padding:10px 20px">Send</button></div>
+</div>
+</section>
+
+<section id="fix" hidden>
+<div class="hud"><span id="fprog"></span><button class="ghost" id="fexit">Back to results</button></div>
+<div class="stage">
+<p class="q" id="fctx"></p>
+<pre id="fcode" hidden></pre>
+<p id="fex" style="color:var(--mut)"></p>
+<h2 id="finst" style="margin-top:.6em"></h2>
+<textarea id="fin" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Type your code here"></textarea>
+<p class="fb" id="fres" aria-live="polite"></p>
+<div class="row" style="margin-top:8px"><button class="go" id="fcheck">Check code</button><button class="ghost" id="freveal">Show answer</button><button class="go" id="fnext" hidden>Next fix</button></div>
+</div>
+</section>
+
+<section id="end" hidden>
+<h1 id="etitle"></h1>
+<div class="big" id="escore"></div>
+<p id="esub"></p>
+<div class="prize" id="prize" hidden></div>
+<div class="stats" id="ebreak"></div>
+<div class="row"><button class="go" id="fixbtn" hidden>Fix your mistakes</button><button class="go" id="again">Play again</button><button class="ghost" id="change">Change topics</button></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const L={py:{n:'Python',c:'#3776ab',t:'#ffd43b',s:'Py'},js:{n:'JavaScript',c:'#f7df1e',t:'#222',s:'JS'},java:{n:'Java',c:'#e76f00',t:'#fff',s:'Jv'},cpp:{n:'C++',c:'#00599c',t:'#fff',s:'C++'},c:{n:'C',c:'#5c6bc0',t:'#fff',s:'C'},sql:{n:'SQL',c:'#336791',t:'#fff',s:'SQL'},html:{n:'HTML & CSS',c:'#e44d26',t:'#fff',s:'H5'},ard:{n:'Arduino',c:'#00979d',t:'#fff',s:'Ard'},esp:{n:'ESP32',c:'#c1272d',t:'#fff',s:'ESP'},cs:{n:'CS theory',c:'#0fa37f',t:'#fff',s:'CS'}};
+const C={out:'Predict the output',fn:'Functions',lib:'Libraries',con:'Concepts',ds:'Data structures',alg:'Algorithms',hw:'Microcontrollers',bin:'Binary'};
+const R=(x,y,t)=>`<rect x="${x}" y="${y}" width="56" height="22" rx="5" fill="currentColor" opacity="${t}"/>`;
+const IMG={
+stack:`<svg viewBox="0 0 160 120" aria-label="A stack of three blocks with an arrow pointing in and out of the top">${R(52,86,.35)}${R(52,60,.6)}${R(52,34,1)}<path d="M80 4v22m-7-8 7 8 7-8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><text x="80" y="114" text-anchor="middle" font-size="11" fill="currentColor">one open end</text></svg>`,
+queue:`<svg viewBox="0 0 220 80" aria-label="A queue: items enter on the right and leave on the left"><rect x="40" y="26" width="40" height="26" rx="5" fill="currentColor"/><rect x="84" y="26" width="40" height="26" rx="5" fill="currentColor" opacity=".6"/><rect x="128" y="26" width="40" height="26" rx="5" fill="currentColor" opacity=".35"/><path d="M4 39h30m-8-7 8 7-8 7M216 39h-40m8-7-8 7 8 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+tree:`<svg viewBox="0 0 220 140" aria-label="Binary search tree with 5 at the root, 3 and 8 below, then 1, 4 and 9"><g stroke="currentColor" stroke-width="2.5"><path d="M110 28 60 70M110 28 160 70M60 70 30 112M60 70 90 112M160 70 190 112"/></g><g fill="currentColor"><circle cx="110" cy="24" r="16"/><circle cx="60" cy="70" r="16"/><circle cx="160" cy="70" r="16"/><circle cx="30" cy="112" r="16"/><circle cx="90" cy="112" r="16"/><circle cx="190" cy="112" r="16"/></g><g fill="var(--sf)" font-size="14" font-weight="700" text-anchor="middle"><text x="110" y="29">5</text><text x="60" y="75">3</text><text x="160" y="75">8</text><text x="30" y="117">1</text><text x="90" y="117">4</text><text x="190" y="117">9</text></g></svg>`};
+const Q=[
+['py','out','What does this print?','x = [1, 2]\ny = x\ny.append(3)\nprint(x)',['[1, 2]','[1, 2, 3]','[3]','Error'],1],
+['py','out','What does this print?','print(7 // 2, 7 % 2)',['3 1','3.5 1','4 1','3 0'],0],
+['py','out','What does this print?','print(len([1, 2, 3][1:]))',['1','2','3','0'],1],
+['py','con','Which of these Python types is immutable?',null,['list','dict','set','tuple'],3],
+['py','con','What does the keyword yield do inside a function?',null,['Ends the program','Makes it a generator that pauses and resumes','Imports a module','Raises an error'],1],
+['js','out','What does this print?','console.log(typeof null)',['"null"','"undefined"','"object"','"number"'],2],
+['js','out','What does this print?','console.log(0.1 + 0.2 === 0.3)',['true','false','NaN','Error'],1],
+['js','out','What does this print?','console.log([] + [])',['[]','0','undefined','an empty string'],3],
+['js','con','What is the main difference between let and var?',null,['let is block scoped','let is faster','var is block scoped','There is none'],0],
+['js','con','What does === check that == does not?',null,['Memory address','Value only','Type as well as value','Length'],2],
+['java','out','What does this print?','System.out.println(10 / 4);',['2.5','2','3','2.0'],1],
+['java','out','What does this print?','String a = "hi";\nString b = new String("hi");\nSystem.out.println(a == b);',['true','false','hi','Error'],1],
+['java','con','Which keyword stops a class from being extended?',null,['static','abstract','final','private'],2],
+['java','con','Java source code is compiled to what?',null,['Machine code only','Bytecode run by the JVM','Assembly','JSON'],1],
+['cpp','out','What does this print?','int a = 5;\nint* p = &a;\n*p = 9;\ncout << a;',['5','9','An address','Error'],1],
+['cpp','out','What does this print?','cout << sizeof(char);',['1','2','4','8'],0],
+['cpp','con','Which operator frees memory created with new?',null,['free','remove','delete','drop'],2],
+['cpp','con','What is a reference such as int& r = a?',null,['A copy of a','Another name for a','A pointer to NULL','A new array'],1],
+['cs','ds','Which data structure is shown here, and what order does it follow?',null,['Stack, last in first out','Queue, first in first out','Heap, smallest first','List, random access'],0,'stack'],
+['cs','ds','What order does this structure follow?',null,['Last in first out','First in first out','Sorted order','Random order'],1,'queue'],
+['cs','ds','Reading this tree left, root, right gives which sequence?',null,['5 3 8 1 4 9','1 3 4 5 8 9','1 4 3 9 8 5','9 8 5 4 3 1'],1,'tree'],
+['cs','ds','What is the average lookup time in a hash table?',null,['O(1)','O(log n)','O(n)','O(n²)'],0],
+['cs','alg','What is the time complexity of binary search on a sorted array?',null,['O(n)','O(log n)','O(n log n)','O(1)'],1],
+['cs','alg','Which data structure does breadth-first search use?',null,['Stack','Queue','Heap','Set only'],1],
+['cs','alg','Which sort guarantees O(n log n) even in the worst case?',null,['Bubble sort','Insertion sort','Merge sort','Selection sort'],2],
+['cs','alg','Dijkstra’s algorithm finds what?',null,['A minimum spanning tree','Shortest paths from one node in a weighted graph','A sorted list','Cycles in a graph'],1]
+];
+const EX0=[
+'y = x does not copy the list: both names point to the same list, so appending through y also changes x. The output is [1, 2, 3].',
+'// is floor division (7 // 2 = 3) and % is the remainder (1), so it prints 3 1.',
+'[1, 2, 3][1:] starts at index 1 and gives [2, 3], so len is 2.',
+'Tuples can’t be changed after creation. Lists, dicts and sets are mutable.',
+'yield turns a function into a generator: it hands back a value, pauses, then resumes where it stopped.',
+'typeof null returns "object". It is a historical bug in JavaScript that was never fixed.',
+'Floating-point numbers can’t store 0.1 or 0.2 exactly, so the sum is 0.30000000000000004, not 0.3.',
+'Both arrays turn into empty strings when added, so the result is an empty string.',
+'let is block scoped (it lives inside the nearest { }), while var is function scoped.',
+'=== compares type and value with no conversion. == converts types first, which causes surprises.',
+'Both operands are int, so Java uses integer division and drops the decimal part: 2.',
+'== compares references, and new String creates a separate object. Use equals to compare text.',
+'A final class can’t be subclassed (String is one). static, abstract and private mean other things.',
+'javac compiles .java files to platform-neutral bytecode, which the JVM runs on any operating system.',
+'p holds the address of a, and *p = 9 writes through the pointer, so a becomes 9.',
+'sizeof(char) is 1 by definition. Other types are measured in multiples of it.',
+'Memory from new must be released with delete (or delete[] for arrays). free pairs with malloc.',
+'A reference is another name for the same variable. No copy is made.',
+'A stack only opens at the top: the last item pushed is the first one popped (LIFO).',
+'Items leave from the front in the order they arrived: first in, first out (FIFO).',
+'In-order traversal visits the left subtree, the node, then the right subtree. On a binary search tree that gives sorted order: 1 3 4 5 8 9.',
+'A hash function jumps straight to the bucket, so lookup is O(1) on average (O(n) in the worst case with many collisions).',
+'Each step halves the remaining range, so n items need about log2(n) steps.',
+'BFS explores level by level, so it needs a queue. Depth-first search uses a stack.',
+'Merge sort always splits in half and merges in linear time, so even its worst case is O(n log n). Bubble, insertion and selection sort are O(n²).',
+'Dijkstra’s algorithm finds the shortest paths from one start node to all others when edge weights are not negative.'];
+const FX0=[
+['Write one line that makes y an independent copy of list x.','y = x.copy()|y = x[:]|y = list(x)'],
+['Write the expression for the floor division of 9 by 2.','9 // 2|print(9 // 2)'],
+['Write a slice of list a that skips the first element.','a[1:]|print(a[1:])'],
+['Create a tuple named t holding 1, 2 and 3.','t = (1, 2, 3)|t = 1, 2, 3'],
+['Write a generator function named gen that yields the number 1.','def gen(): yield 1'],
+['Write a line that logs the type of the variable x.','console.log(typeof x)'],
+['Compare a and b with a tolerance of 0.0001 using Math.abs.','Math.abs(a - b) < 0.0001|Math.abs(a - b) <= 0.0001'],
+['Write an expression that turns the array [1, 2] into the string "1,2".','[1, 2].toString()|String([1, 2])|[1, 2].join()|[1, 2].join(",")'],
+['Declare a block-scoped variable n holding 5.','let n = 5'],
+['Write an if statement that checks a is strictly equal to b, with an empty body.','if (a === b) {}'],
+['Write the expression that gives 10 divided by 4 as 2.5.','10 / 4.0|10.0 / 4|(double) 10 / 4|10.0 / 4.0'],
+['Write the expression that compares strings a and b by content.','a.equals(b)'],
+['Declare a public final class named Shape with an empty body.','public final class Shape {}'],
+['Write the command that compiles Main.java.','javac Main.java'],
+['Declare a pointer p to int and set it to the address of x.','int* p = &x|int *p = &x'],
+['Print the size of an int with cout.','cout << sizeof(int)'],
+['Allocate an int on the heap with value 7 in pointer p, then free it.','int* p = new int(7); delete p|int *p = new int(7); delete p'],
+['Declare a reference r to the int variable a.','int& r = a|int &r = a'],
+['Write the Python call that pushes 4 onto list s.','s.append(4)'],
+['Write the Python call that removes the first item of the deque q.','q.popleft()'],
+['Write a Python function header named inorder that takes node.','def inorder(node):'],
+['Create a Python dict d with key "a" mapped to 1.','d = {"a": 1}'],
+['Write the Python line that computes the middle index of lo and hi.','mid = (lo + hi) // 2'],
+['Write the Python line that adds node to the list q used as a queue.','q.append(node)'],
+['Write the Python line that sets left to the first half of list a.','left = a[:len(a) // 2]'],
+['Push (0, start) onto the heap pq using heapq.','heapq.heappush(pq, (0, start))']];
+Q.forEach((q,i)=>{q[7]=EX0[i];q[8]=FX0[i]});
+Q.push(
+['py','out','What does this print?','print("ab" * 3)',['ab3','ababab','a b 3','Error'],1,null,'Multiplying a string repeats it, so "ab" * 3 is "ababab".',['Write an expression that repeats "x" four times.','"x" * 4|print("x" * 4)']],
+['py','out','What does this print?','d = {"a": 1}\nprint(d.get("b", 0))',['None','0','KeyError','"b"'],1,null,'dict.get returns the default (0) when the key is missing, instead of raising KeyError.',['Read key "k" from dict d, returning -1 if it is missing.','d.get("k", -1)']],
+['py','con','What does the self parameter represent in a method?',null,['The class itself','The current instance','A global variable','The parent class'],1,null,'self is the instance the method was called on. It lets the method read and change that object’s attributes.',['Write the header of __init__ taking self and name.','def __init__(self, name):']],
+['js','out','What does this print?','console.log("5" + 3, "5" - 3)',['8 2','53 2','53 53','8 8'],1,null,'+ joins text when one side is a string ("53"), but - always converts to numbers (2).',['Convert the string s to a number using Number.','Number(s)']],
+['js','out','What does this print?','const a = [1, 2, 3];\nconsole.log(a.map(n => n * 2));',['[1, 2, 3]','[2, 4, 6]','6','undefined'],1,null,'map returns a new array with the function applied to every item.',['Create const b by doubling every item of array a with map.','const b = a.map(n => n * 2)|const b = a.map((n) => n * 2)']],
+['js','con','What does async/await help with?',null,['Faster loops','Writing asynchronous code that reads like normal code','Type checking','Memory management'],1,null,'await pauses an async function until a Promise settles, which avoids long .then chains.',['Write the opening line of an async function named load.','async function load() {']],
+['java','out','What does this print?','int[] a = {1, 2, 3};\nSystem.out.println(a.length);',['2','3','4','Error'],1,null,'length (without parentheses) holds the array size: 3 elements.',['Write the expression for the length of array nums.','nums.length']],
+['java','out','What does this print?','int x = 5;\nx += 3 * 2;\nSystem.out.println(x);',['16','11','10','8'],1,null,'Multiplication comes first: 3 * 2 = 6, then x becomes 5 + 6 = 11.',['Write a statement that adds 4 to x with a compound operator.','x += 4']],
+['java','con','How do interfaces and classes differ in inheritance?',null,['Interfaces can’t have methods','A class can implement many interfaces but extend only one class','They are identical','Classes can’t have fields'],1,null,'Java allows single inheritance of classes but multiple interfaces, so interfaces describe shared contracts.',['Write the header of class Dog that implements Animal.','class Dog implements Animal {']],
+['cpp','out','What does this print?','int x = 10;\ncout << x++;\ncout << " " << x;',['10 10','10 11','11 11','11 10'],1,null,'x++ gives the old value (10) and then increments, so the next print shows 11.',['Write a statement that increments x.','x++']],
+['cpp','con','What is std::vector?',null,['A fixed-size array','A resizable array from the standard library','A pointer type','A math function'],1,null,'vector grows automatically and manages its own memory.',['Declare a vector of int named v.','vector<int> v|std::vector<int> v']],
+['cpp','con','What does const do to a variable?',null,['Makes it global','Prevents it from being modified','Makes it faster','Allocates it on the heap'],1,null,'A const variable can’t change after initialisation. The compiler rejects any write to it.',['Declare a constant int named MAX with value 100.','const int MAX = 100']],
+['cs','ds','Which structure gives O(1) access to the item at index i?',null,['Linked list','Array','Tree','Queue only'],1,null,'Arrays are contiguous in memory, so item i is found by arithmetic. A linked list must walk from the head.',['Write the Python expression that reads index i of list a.','a[i]']],
+['cs','ds','Which structure gives the smallest item fastest?',null,['Stack','Queue','Min-heap','Plain array'],2,null,'A min-heap keeps the smallest item at the root: reading is O(1) and removing is O(log n).',['Pop the smallest item from heap h with heapq.','heapq.heappop(h)']],
+['cs','ds','What does inserting at the head of a linked list cost?',null,['O(1)','O(n)','O(log n)','O(n²)'],0,null,'You only create a node and point it at the old head. Nothing has to be shifted.',['Write the line that makes new_node point to the old head.','new_node.next = head']],
+['cs','alg','Which approach splits a problem into smaller copies of itself?',null,['Brute force','Divide and conquer','Shuffling','Hashing'],1,null,'Divide and conquer splits the problem, solves the parts and combines the results, like merge sort.',['Write the Python base case that returns 1 when n equals 0.','if n == 0: return 1']],
+['cs','alg','How many steps do two nested loops over n items take?',null,['O(n)','O(log n)','O(n²)','O(1)'],2,null,'The inner loop runs n times for each of the n outer iterations, so n × n steps.',['Write a for loop header over range(n) using i.','for i in range(n):']],
+['cs','alg','Which technique stores subproblem results to avoid recomputing them?',null,['Memoization','Shuffling','Garbage collection','Compiling'],0,null,'Memoization (dynamic programming) caches overlapping subproblems and turns exponential recursion into linear time.',['Write the Python decorator that adds caching to a function.','@lru_cache|@functools.lru_cache|@cache|@functools.cache']],
+['cs','con','What does Big O notation describe?',null,['Exact running time in seconds','How cost grows as input size grows','Code style','Memory addresses'],1,null,'Big O describes how time or memory grows with the input size, ignoring constants and machine speed.',['Write the Python expression for the length of list a.','len(a)']],
+['cs','con','What is encapsulation in object-oriented programming?',null,['Hiding internal data behind methods','Running code faster','Copying objects','Compiling to bytecode'],0,null,'Encapsulation bundles data with the methods that use it and hides the internals, so outside code can’t break the object’s rules.',['Set the hidden attribute _count to 0 on self.','self._count = 0']]
+);
+const EXS=[
+'Both names point to the same list. Changing it through y also changes x.',
+'// divides and drops the decimals (3). % gives what is left over (1).',
+'[1:] means "start at the second item". So you get [2, 3], which has 2 items.',
+'A tuple can’t be changed after you make it. Lists, dicts and sets can.',
+'yield gives back one value, then pauses. The function carries on from there next time.',
+'It is an old JavaScript quirk: typeof null says "object".',
+'Computers store decimals with a tiny rounding error, so the sum is 0.30000000000000004.',
+'Each empty array becomes an empty string when you add them. So you get an empty string.',
+'let only lives inside its { } block. var lives in the whole function.',
+'=== checks the value and the type. == can change the type first and surprise you.',
+'Two whole numbers give a whole number. The .5 is thrown away.',
+'== asks "same object?", not "same text?". Use equals to compare text.',
+'final on a class means nobody can extend it.',
+'Java turns your code into bytecode. The JVM runs that bytecode on any computer.',
+'p stores where a lives. Writing through *p changes a itself.',
+'A char always takes 1 byte. Other sizes are counted from that.',
+'Memory made with new is freed with delete. free is for malloc.',
+'A reference is just a second name for the same variable.',
+'You add and remove at the top only. The last one in is the first one out.',
+'The first one in is the first one out, like a line at a shop.',
+'Go left, then the node, then right. On this tree that gives sorted numbers.',
+'The key jumps straight to its spot, so finding it takes about one step.',
+'Each step cuts the search area in half, so it is very fast.',
+'BFS visits neighbours first, in order. A queue keeps that order.',
+'Merge sort always splits in half and merges, so it stays fast even in the worst case.',
+'It finds the cheapest path from one start point to every other point.',
+'Multiplying text repeats it three times: ababab.',
+'get gives a default (0) when the key is missing, instead of an error.',
+'self means "this object". It lets the method use the object’s own data.',
+'+ glues text together ("53"). - turns text into numbers first, so it gives 2.',
+'map makes a new array by running the function on every item.',
+'await waits for the result, so async code reads like normal code.',
+'length (no brackets) is the number of items in the array: 3.',
+'Multiply first (3 * 2 = 6), then add it to 5. That gives 11.',
+'A class can have only one parent class, but it can use many interfaces.',
+'x++ uses the old value (10) first, then adds 1. So x is 11 after.',
+'A vector is an array that grows by itself.',
+'const means "can’t be changed after it is set".',
+'An array finds item i with simple maths, so it is instant. A list must walk step by step.',
+'A min-heap keeps the smallest item at the top, ready to take.',
+'You just make a new node and link it to the old head. Nothing moves.',
+'You split a big problem into smaller copies of it, solve them, then join the answers.',
+'The inner loop runs n times for each of the n outer turns: n times n.',
+'It remembers answers it already worked out, so it doesn’t repeat the work.',
+'Big O shows how slow your code gets as the input gets bigger.',
+'The data is kept private and only changed through methods. This protects it.'];
+EXS.forEach((e,i)=>{Q[i][7]=e});
+const A=(l,c,t,code,o,ex,fx)=>[l,c,t,code,o,0,null,ex,fx];
+Q.push(
+A('py','fn','What does this print?','def add(a, b=2):\n    return a + b\nprint(add(5))',['7','5','Error','None'],'b has a default of 2, so add(5) means 5 + 2.',['Write a function f that takes x and returns x * 2.','def f(x): return x * 2']),
+A('py','fn','What does a Python function give back if it has no return?',null,['None','0','An empty string','An error'],'No return means the function gives back None, which means "nothing".',['Write the line that returns the number 1.','return 1']),
+A('py','lib','Which library gives you fast arrays and maths?',null,['NumPy','Flask','Pygame','Requests'],'NumPy is the standard tool for number arrays and maths.',['Write the line that imports numpy as np.','import numpy as np']),
+A('py','lib','Which module do you import to get random numbers?',null,['random','math','os','sys'],'The random module has randint, choice and shuffle.',['Write a call that picks a whole number from 1 to 6.','random.randint(1, 6)']),
+A('js','fn','What does this print?','const sq = x => x * x;\nconsole.log(sq(4));',['16','8','4','undefined'],'x => x * x is a short way to write a function. sq(4) is 4 times 4.',['Write an arrow function sq that returns x times x.','const sq = x => x * x|const sq = (x) => x * x']),
+A('js','fn','What is a callback?',null,['A function you pass to another function to run later','A function that calls itself','A loop','A variable type'],'You hand over a function, and the other code calls it when it is ready.',['Write a call that runs fn after 1000 ms.','setTimeout(fn, 1000)']),
+A('js','lib','Which built-in turns an object into JSON text?',null,['JSON.stringify','JSON.parse','Object.text','String.json'],'stringify makes text from an object. parse does the opposite.',['Write the call that turns obj into JSON text.','JSON.stringify(obj)']),
+A('js','lib','Which function asks a server for data?',null,['fetch','send','getPage','ping'],'fetch(url) sends the request and gives back a Promise.',['Write the call that fetches url.','fetch(url)']),
+A('java','fn','What does void mean in a method?',null,['It returns nothing','It returns zero','It is private','It is static'],'void means the method does its job but gives no value back.',['Write the header of a public method hello that returns nothing.','public void hello() {']),
+A('java','fn','Where does a Java program start?',null,['The main method','The first class','The constructor','The import line'],'Java always starts running at main.',['Write the main method header.','public static void main(String[] args) {']),
+A('java','lib','Which class gives you a list that grows?',null,['ArrayList','Array','StringList','Counter'],'ArrayList is a list you can keep adding to.',['Create an ArrayList of Strings named names.','ArrayList<String> names = new ArrayList<>()']),
+A('java','lib','Which class reads input from the keyboard?',null,['Scanner','Reader2','Keyboard','Console2'],'Scanner reads text and numbers from System.in.',['Create a Scanner called in that reads System.in.','Scanner in = new Scanner(System.in)']),
+A('cpp','fn','What does this print?','int twice(int n) { return n * 2; }\ncout << twice(4);',['8','4','2','16'],'The function doubles n, so twice(4) is 8.',['Write a function twice that takes int n and returns n * 2.','int twice(int n) { return n * 2; }']),
+A('cpp','fn','What does int& x as a parameter allow?',null,['The function can change the original variable','The function gets a copy','The function returns an int','The variable is a constant'],'The function uses the real variable, not a copy.',['Write the header of void swap taking int references a and b.','void swap(int& a, int& b)|void swap(int &a, int &b)']),
+A('cpp','lib','Which header gives you sort()?',null,['algorithm','iostream','cmath','string'],'algorithm has sort, find, reverse and more.',['Write the call that sorts vector v.','sort(v.begin(), v.end())|std::sort(v.begin(), v.end())']),
+A('c','out','What does this print?','int a = 7;\nprintf("%d", a / 2);',['3','3.5','4','7'],'Two ints divide as whole numbers, so 3.5 becomes 3.',['Write a printf that prints the int x.','printf("%d", x)']),
+A('c','con','What does &x give you?',null,['The address of x','The value of x','The size of x','A copy of x'],'&x is the place in memory where x is stored.',['Declare an int pointer p that holds the address of x.','int *p = &x|int* p = &x']),
+A('c','con','What ends a C string?',null,['A hidden zero byte','A space','A newline','Nothing'],'C strings end with a zero byte so functions know where to stop.',['Write a char array s holding "hi".','char s[] = "hi"']),
+A('c','lib','Which header gives you printf and scanf?',null,['stdio.h','stdlib.h','string.h','math.h'],'stdio.h means standard input and output.',['Write the include line for stdio.h.','#include <stdio.h>']),
+A('c','lib','Which header gives you malloc and free?',null,['stdlib.h','stdio.h','memory.h','alloc.h'],'stdlib.h has memory tools, random numbers and conversions.',['Write the include line for stdlib.h.','#include <stdlib.h>']),
+A('c','lib','Which function gives the length of a string?',null,['strlen','length','size','count'],'strlen (in string.h) counts the characters before the zero byte.',['Write the call for the length of string s.','strlen(s)']),
+A('sql','con','Which clause keeps only the rows that match a rule?',null,['WHERE','ORDER BY','GROUP BY','LIMIT'],'WHERE filters the rows before you see them.',['Write a query selecting every column from users.','SELECT * FROM users']),
+A('sql','con','Which command adds a new row?',null,['INSERT INTO','ADD ROW','UPDATE','CREATE'],'INSERT INTO puts a new row in a table.',['Insert 5 into the age column of users.','INSERT INTO users (age) VALUES (5)']),
+A('sql','fn','Which function counts rows?',null,['COUNT','SUM','TOTAL','ROWS'],'COUNT(*) tells you how many rows there are.',['Write a query that counts the rows in users.','SELECT COUNT(*) FROM users']),
+A('sql','fn','Which function adds up a number column?',null,['SUM','COUNT','ADD','PLUS'],'SUM adds every value in the column.',['Write a query that adds up price in orders.','SELECT SUM(price) FROM orders']),
+A('sql','con','What does a PRIMARY KEY do?',null,['Makes each row unique','Sorts the table','Deletes duplicates','Hides a column'],'It gives every row its own ID that is never repeated.',['Write the column definition id as an INT primary key.','id INT PRIMARY KEY']),
+A('sql','con','What does GROUP BY do?',null,['Puts rows with the same value together','Sorts rows A to Z','Deletes rows','Joins two tables'],'It makes one group for each value, so you can count or add per group.',['Write a query that counts users for each country.','SELECT country, COUNT(*) FROM users GROUP BY country']),
+A('html','con','Which tag makes the biggest heading?',null,['<h1>','<h6>','<head>','<big>'],'h1 is the main heading. h6 is the smallest.',['Write an h1 tag that says Hi.','<h1>Hi</h1>']),
+A('html','con','Which tag makes a link?',null,['<a>','<link>','<url>','<href>'],'The a tag with an href attribute makes a clickable link.',['Write a link to https://a.com with the text Go.','<a href="https://a.com">Go</a>']),
+A('html','out','What colour is the text?','<style>\np { color: blue; }\n#a { color: red; }\n</style>\n<p id="a">Hi</p>',['Red','Blue','Black','No colour'],'A rule for an id is stronger than a rule for a tag, so it wins.',['Write a CSS rule that makes every h1 green.','h1 { color: green; }|h1 { color: green }']),
+A('html','con','Which CSS property adds space inside an element?',null,['padding','margin','border','gap'],'padding is the space inside. margin is the space outside.',['Write the CSS line for 10px of padding.','padding: 10px']),
+A('html','con','What does display: flex do?',null,['Lines up the children in a row or column','Hides the element','Makes text bold','Adds a border'],'Flexbox lets you arrange items easily, side by side or stacked.',['Write the CSS line that turns on flex.','display: flex']),
+A('html','lib','Which tag loads an outside CSS file?',null,['<link>','<style>','<script>','<css>'],'The link tag points the page to a style sheet.',['Write the link tag that loads style.css.','<link rel="stylesheet" href="style.css">']),
+A('ard','hw','Which function runs once when the Arduino starts?',null,['setup()','loop()','main()','start()'],'setup() runs one time. After it, loop() repeats forever.',['Write an empty setup function.','void setup() {}']),
+A('ard','hw','What does pinMode(13, OUTPUT) do?',null,['Lets pin 13 send signals out','Reads pin 13','Turns pin 13 on','Resets the board'],'It tells the board that pin 13 will control something, like an LED.',['Set pin 8 as an output.','pinMode(8, OUTPUT)']),
+A('ard','fn','Which line turns on an LED on pin 13?',null,['digitalWrite(13, HIGH);','digitalRead(13);','analogRead(13);','pinMode(13, ON);'],'HIGH sends 5 volts to the pin, so the LED lights up.',['Turn pin 13 on.','digitalWrite(13, HIGH)']),
+A('ard','fn','What does delay(1000) do?',null,['Waits 1 second','Waits 1000 seconds','Runs 1000 times','Stops the program'],'delay counts in milliseconds. 1000 ms is 1 second.',['Wait half a second.','delay(500)']),
+A('ard','hw','What values does analogRead give on an Uno?',null,['0 to 1023','0 to 255','0 to 5','0 or 1'],'The Uno turns the voltage into a number from 0 (0 V) to 1023 (5 V).',['Read pin A0 into int v.','int v = analogRead(A0)']),
+A('ard','lib','Which library moves a servo motor?',null,['Servo.h','Motor.h','Wire.h','SPI.h'],'Servo.h lets you set an angle with one line.',['Write the include line for Servo.h.','#include <Servo.h>']),
+A('ard','out','What shows on the Serial Monitor?','int x = 5;\nSerial.println(x * 2);',['10','5','x * 2','25'],'It does the maths first and then prints 10 on its own line.',['Print the text Hello with a new line.','Serial.println("Hello")']),
+A('ard','hw','What does INPUT_PULLUP do?',null,['Keeps the pin HIGH until a button pulls it LOW','Sends power out of the pin','Makes the pin analog','Turns the pin off'],'It uses a built-in resistor so a button pin does not float and give random readings.',['Set pin 2 as an input with pull-up.','pinMode(2, INPUT_PULLUP)']),
+A('esp','hw','What wireless features does the ESP32 have built in?',null,['Wi-Fi and Bluetooth','Only Wi-Fi','Only Bluetooth','None'],'You can connect to the internet and to phones without extra parts.',['Write the MicroPython line that imports machine.','import machine']),
+A('esp','hw','What voltage do ESP32 pins use?',null,['3.3 V','5 V','12 V','1 V'],'The ESP32 works at 3.3 V. Putting 5 V on a pin can damage it.',['Create led as Pin 2 set to output.','led = Pin(2, Pin.OUT)']),
+A('esp','lib','Which MicroPython line gives you control of pins?',null,['from machine import Pin','import pins','from gpio import Pin','import led'],'The machine module talks to the chip’s hardware.',['Write the line that imports Pin from machine.','from machine import Pin']),
+A('esp','out','What does this do?','from machine import Pin\nled = Pin(2, Pin.OUT)\nled.value(1)',['Turns the LED on','Turns the LED off','Reads the pin','Nothing'],'value(1) sets the pin HIGH, which switches the LED on.',['Turn led off.','led.value(0)']),
+A('esp','lib','Which module connects to Wi-Fi in MicroPython?',null,['network','wifi','socket only','machine.net'],'network gives you WLAN, which joins your router.',['Create a station Wi-Fi object named wlan.','wlan = network.WLAN(network.STA_IF)']),
+A('esp','hw','What is deep sleep used for?',null,['Saving battery','Speeding up code','Updating firmware','Cooling the chip'],'Most of the chip turns off, then it wakes up later.',['Deep sleep for 5000 ms.','machine.deepsleep(5000)']),
+A('esp','hw','What does the ADC do?',null,['Turns a voltage into a number','Sends Wi-Fi data','Stores code','Makes sound'],'A sensor gives a voltage. The ADC changes it into a number your code can use.',['Create adc on pin 34.','adc = ADC(Pin(34))'])
+);
+Q.push(
+A('py','out','What does this print?','for i in range(3):\n    print(i)',['0, 1, 2','1, 2, 3','0, 1, 2, 3','3'],'range(3) counts 0, 1, 2. It stops before 3.',['Write a for loop header that counts i from 0 to 4.','for i in range(5):']),
+A('py','out','What does this print?','print("hello".upper())',['HELLO','hello','Hello','Error'],'upper() turns every letter into a capital.',['Make the string s lowercase with a method.','s.lower()']),
+A('py','out','What does this print?','x = [3, 1, 2]\nx.sort()\nprint(x)',['[1, 2, 3]','[3, 1, 2]','[3, 2, 1]','None'],'sort() puts the list in order and changes the list itself.',['Sort the list x in place.','x.sort()']),
+A('py','fn','Which keyword makes a function in Python?',null,['def','function','func','fun'],'Python uses def, then the name and brackets.',['Write a function header named hello with no inputs.','def hello():']),
+A('py','fn','What does this print?','def f(x):\n    x = x + 1\n    return x\na = 5\nf(a)\nprint(a)',['5','6','None','Error'],'The function changes its own copy of the number. The outside a stays 5.',['Write a function f that returns x plus 1.','def f(x): return x + 1']),
+A('py','lib','Which library draws charts?',null,['matplotlib','os','json','random'],'matplotlib makes line, bar and scatter charts.',['Import pyplot from matplotlib as plt.','import matplotlib.pyplot as plt']),
+A('py','lib','Which module reads and writes JSON?',null,['json','csv','math','time'],'json.loads turns text into data. json.dumps turns data into text.',['Turn the JSON text s into data.','json.loads(s)']),
+A('py','lib','Which library builds small websites?',null,['Flask','NumPy','Turtle','Pandas'],'Flask lets you make a web page with a few lines of Python.',['Import Flask from flask.','from flask import Flask']),
+A('js','out','What does this print?','console.log(typeof [])',['"object"','"array"','"list"','"undefined"'],'Arrays are a kind of object in JavaScript.',['Check if x is an array.','Array.isArray(x)']),
+A('js','out','What does this print?','let a = 1;\nlet b = a++;\nconsole.log(a, b);',['2 1','1 2','2 2','1 1'],'a++ gives the old value (1) to b, then a becomes 2.',['Add 1 to a.','a++']),
+A('js','out','What does this print?','console.log("abc".toUpperCase());',['ABC','abc','Abc','Error'],'toUpperCase turns every letter into a capital.',['Make the string s capital letters.','s.toUpperCase()']),
+A('js','fn','What does a function give back if you forget return?',null,['undefined','null','0','An error'],'No return means undefined, which means "no value".',['Write a function f that returns 1.','function f() { return 1; }|function f() { return 1 }']),
+A('js','fn','What does this print?','function f(a, b) { return a + b; }\nconsole.log(f(1));',['NaN','1','undefined','Error'],'b is missing, so it is undefined. 1 + undefined is NaN (not a number).',['Give b a default of 0 in the header of f.','function f(a, b = 0)']),
+A('js','lib','Which array method adds an item at the end?',null,['push','add','append','insert'],'push adds to the end. pop removes from the end.',['Add 5 to the array a.','a.push(5)']),
+A('js','lib','Which object has round, floor and random?',null,['Math','Number','Calc','Arith'],'Math is the built-in tool box for maths.',['Get a random number between 0 and 1.','Math.random()']),
+A('js','lib','Which array method gives the first item that passes a test?',null,['find','filter','search','get'],'find gives the first match. filter gives all matches.',['Find the first n bigger than 3 in array a.','a.find(n => n > 3)|a.find((n) => n > 3)']),
+A('java','out','What does this print?','String s = "Hi";\nSystem.out.println(s.length());',['2','1','3','Hi'],'length() counts the letters: H and i make 2.',['Get the length of the string s.','s.length()']),
+A('java','out','What does this print?','int a = 5, b = 2;\nSystem.out.println(a % b);',['1','2','2.5','0'],'% gives what is left over. 5 divided by 2 leaves 1.',['Write the left-over of a divided by b.','a % b']),
+A('java','out','What does this print?','System.out.println("a" + 1 + 2);',['a12','a3','3a','Error'],'The text comes first, so each + joins text. You get a12.',['Print the text Hi.','System.out.println("Hi")']),
+A('java','fn','What does static mean on a method?',null,['You can call it without making an object','It cannot return anything','It is private','It runs twice'],'A static method belongs to the class, not to one object.',['Write the header of a static int method named one.','static int one() {']),
+A('java','fn','What does return do?',null,['Sends a value back and ends the method','Prints a value','Starts a loop','Makes a variable'],'The method stops and hands the value to whoever called it.',['Write a return of the number 5.','return 5']),
+A('java','lib','Which class has sqrt and pow?',null,['Math','Calc','Numbers','Algebra'],'Math is built in, and you do not need to import it.',['Write the call for the square root of 16.','Math.sqrt(16)']),
+A('java','lib','Which class makes random numbers?',null,['Random','Dice','Chance','Lucky'],'Random (in java.util) gives you random numbers with nextInt.',['Create a Random named r.','Random r = new Random()']),
+A('java','lib','Which class stores keys and values?',null,['HashMap','ArrayMap','KeyList','Table'],'HashMap finds a value quickly from its key.',['Create a HashMap from String to Integer named m.','HashMap<String, Integer> m = new HashMap<>()']),
+A('cpp','out','What does this print?','int a = 7;\ncout << a / 2.0;',['3.5','3','4','Error'],'One side has a decimal, so the answer keeps its decimals.',['Write 7 divided by 2.0.','7 / 2.0']),
+A('cpp','out','What does this print?','string s = "hi";\ncout << s.size();',['2','1','3','hi'],'size() is the number of letters.',['Get the length of the string s.','s.size()|s.length()']),
+A('cpp','out','What does this print?','int a[3] = {4, 5, 6};\ncout << a[2];',['6','5','4','3'],'Counting starts at 0, so a[2] is the third item.',['Get the first item of the array a.','a[0]']),
+A('cpp','fn','What is a default argument?',null,['A value used when you leave the argument out','The first argument','A required argument','A secret argument'],'If the caller gives nothing, the default is used instead.',['Write the header of void f with int x defaulting to 5.','void f(int x = 5)']),
+A('cpp','fn','What is a function prototype?',null,['A line that tells the compiler a function exists','A finished function','A loop','A variable'],'It lets you use a function before you write its full code.',['Write a prototype for int add(int a, int b).','int add(int a, int b);']),
+A('cpp','lib','Which header gives you the string type?',null,['<string>','<text>','<chars>','<str>'],'Include <string> to use std::string.',['Write the include line for string.','#include <string>']),
+A('cpp','lib','Which container stores key-value pairs?',null,['std::map','std::queue','std::string','std::array'],'A map finds a value from its key.',['Declare a map from string to int named m.','map<string, int> m|std::map<std::string, int> m']),
+A('cpp','con','What does using namespace std; do?',null,['Lets you write cout instead of std::cout','Includes iostream','Makes code faster','Declares main'],'It saves you from typing std:: in front of standard names.',['Write the using line for std.','using namespace std;']),
+A('c','out','What does this print?','printf("%d", 10 % 3);',['1','3','0','3.33'],'% gives what is left over. 10 divided by 3 leaves 1.',['Write the left-over of 10 divided by 3.','10 % 3']),
+A('c','out','What does this print?','int x = 3;\nx *= 2;\nprintf("%d", x);',['6','5','3','9'],'x *= 2 means x = x * 2.',['Double x with a short operator.','x *= 2']),
+A('c','out','What does this print?','char c = 65;\nprintf("%c", c);',['A','65','c','Error'],'A char is really a number. 65 is the letter A.',['Write a printf that prints the char c.','printf("%c", c)']),
+A('c','fn','What does main normally return?',null,['int','void','char','float'],'main gives an int to the system. 0 means all went well.',['Write the header of main returning int.','int main()|int main(void)']),
+A('c','fn','How does C pass an array to a function?',null,['As a pointer to its first item','As a full copy','As a string','It cannot be passed'],'The function gets the address, so it can change the original.',['Write the header of int total taking an int array a and an int n.','int total(int a[], int n)|int total(int *a, int n)']),
+A('c','lib','Which header has sqrt and pow?',null,['math.h','stdio.h','string.h','stdlib.h'],'math.h is the maths header.',['Write the include line for math.h.','#include <math.h>']),
+A('c','lib','Which function reads a number from the keyboard?',null,['scanf','printf','getnum','input'],'scanf reads what the user types into your variables.',['Read an int into x.','scanf("%d", &x)']),
+A('c','con','What is a struct?',null,['A group of variables under one name','A loop','A type of pointer','A comment'],'Like a small card with several fields, such as name and age.',['Write a struct Point with int x and int y.','struct Point { int x; int y; };']),
+A('sql','con','Which command changes existing rows?',null,['UPDATE','CHANGE','MODIFY','ALTER ROW'],'UPDATE changes values in rows that already exist.',['Set age to 6 for every user.','UPDATE users SET age = 6']),
+A('sql','con','Which command removes rows?',null,['DELETE','DROP ROW','REMOVE','CUT'],'DELETE removes the rows that match your WHERE rule.',['Delete the users whose age is 5.','DELETE FROM users WHERE age = 5']),
+A('sql','fn','Which function gives the biggest value?',null,['MAX','TOP','BIG','HIGH'],'MAX looks through the column and returns the largest value.',['Get the biggest price in orders.','SELECT MAX(price) FROM orders']),
+A('sql','fn','Which function gives the average?',null,['AVG','MEAN','MID','AVERAGEOF'],'AVG adds the values and divides by how many there are.',['Get the average price in orders.','SELECT AVG(price) FROM orders']),
+A('sql','out','What does this return?','SELECT name FROM users\nORDER BY name ASC;',['Names from A to Z','Names from Z to A','One name','The number of names'],'ASC means ascending, so A comes first.',['Select all users sorted by name from Z to A.','SELECT * FROM users ORDER BY name DESC']),
+A('sql','con','What is a FOREIGN KEY?',null,['A column that points to a row in another table','A secret column','A copy of the table','A sorted column'],'It links two tables, like an order that points to its user.',['Write the column user_id as an INT.','user_id INT']),
+A('sql','con','What does DISTINCT do?',null,['Removes repeated values','Sorts the rows','Counts the rows','Deletes the table'],'You see each different value only once.',['Select each different country once from users.','SELECT DISTINCT country FROM users']),
+A('sql','con','What does LIKE do?',null,['Matches text with a pattern','Adds two numbers','Joins tables','Sorts rows'],'LIKE "A%" finds text that starts with A.',['Find the users whose name starts with A.','SELECT * FROM users WHERE name LIKE "A%"']),
+A('html','con','Which tag makes a paragraph?',null,['<p>','<para>','<text>','<t>'],'p is short for paragraph.',['Write a p tag that says Hello.','<p>Hello</p>']),
+A('html','con','Which tag makes a bullet list?',null,['<ul>','<ol>','<list>','<bullet>'],'ul is an unordered list, and each item goes in an li tag.',['Write a ul with one li saying A.','<ul><li>A</li></ul>']),
+A('html','con','Which attribute gives an image its alternative text?',null,['alt','title','text','name'],'alt is read by screen readers and shows if the image fails to load.',['Write an img tag with src a.png and alt Cat.','<img src="a.png" alt="Cat">']),
+A('html','out','What does this CSS change?','p { font-size: 20px; }',['The text size of every paragraph','The colour of a paragraph','The width of the page','Nothing'],'p picks every paragraph, and font-size sets how big the letters are.',['Write a rule that makes every p 20px.','p { font-size: 20px; }|p { font-size: 20px }']),
+A('html','con','Which symbol selects a class in CSS?',null,['A dot, like .box','A hash, like #box','A star, like *box','An at sign, like @box'],'A dot picks a class. A hash picks an id.',['Write a rule for the class box with a red background.','.box { background: red; }|.box { background: red }']),
+A('html','fn','Which CSS function lets you do a sum for a size?',null,['calc()','sum()','math()','size()'],'calc lets you mix units, like 100% minus 20px.',['Write a width of 100% minus 20px.','width: calc(100% - 20px)']),
+A('html','lib','Which tag loads JavaScript from a file?',null,['<script>','<js>','<code>','<link>'],'script with a src attribute loads the file.',['Write a script tag that loads app.js.']),
+A('html','con','Which tag sets the title shown in the browser tab?',null,['<title>','<head>','<name>','<h1>'],'title goes inside head and names the tab.',['Write a title tag that says Home.','<title>Home</title>']),
+A('ard','out','What does this print?','for (int i = 0; i < 3; i++) {\n  Serial.println(i);\n}',['0, 1, 2','1, 2, 3','0, 1, 2, 3','3'],'i starts at 0 and stops before 3.',['Write a for loop header that counts i from 0 to 4.','for (int i = 0; i < 5; i++) {']),
+A('ard','fn','What does digitalRead(2) give back?',null,['HIGH or LOW','A number from 0 to 1023','A letter','Nothing'],'It tells you if pin 2 has voltage (HIGH) or not (LOW).',['Read pin 2 into int s.','int s = digitalRead(2)']),
+A('ard','fn','What does millis() give you?',null,['Milliseconds since the board started','The time of day','The pin number','The voltage'],'It is a clock that never stops, so you can time things without delay.',['Store millis in an unsigned long named t.','unsigned long t = millis()']),
+A('ard','fn','Which function plays a sound on a buzzer?',null,['tone()','sound()','beep()','buzz()'],'tone(pin, frequency) plays a note.',['Play 440 Hz on pin 8.','tone(8, 440)']),
+A('ard','fn','What does analogWrite(9, 128) do?',null,['Sends a pulsed signal at about half power','Reads pin 9','Sets pin 9 to HIGH','Waits 128 ms'],'128 is half of 255. The pin switches on and off quickly (PWM).',['Write 255 to pin 9.','analogWrite(9, 255)']),
+A('ard','lib','Which library drives a character LCD screen?',null,['LiquidCrystal.h','Servo.h','Wire.h','Screen.h'],'LiquidCrystal makes it easy to print text on an LCD.',['Write the include line for LiquidCrystal.h.','#include <LiquidCrystal.h>']),
+A('ard','hw','What is GND?',null,['The ground connection (0 volts)','The power pin','A data pin','The reset button'],'Every circuit needs a way back to ground.',['Define a constant int ledPin as 9.','const int ledPin = 9']),
+A('ard','hw','Why put a resistor with an LED?',null,['To stop too much current burning it out','To make it blink','To change the colour','To save code'],'An LED has almost no resistance, so a resistor protects it.',['Wait 200 ms.','delay(200)']),
+A('ard','hw','What does the 5V pin give?',null,['A 5 volt power supply','An input signal','A sound','Wi-Fi'],'It is a power pin. Never connect it straight to GND.',['Make int led equal 13.','int led = 13']),
+A('esp','hw','What is special about an ESP32 compared with an Arduino Uno?',null,['Faster, with Wi-Fi and Bluetooth built in','Slower and cheaper','It has no pins','It only runs C'],'The ESP32 is a stronger chip made for connected projects.',['Print hello in MicroPython.','print("hello")']),
+A('esp','out','What does this do?','from machine import Pin\nled = Pin(2, Pin.OUT)\nled.value(not led.value())',['Switches the LED to its opposite state','Always turns it on','Always turns it off','Nothing'],'not flips 1 to 0 and 0 to 1, so the LED toggles.',['Turn led on.','led.value(1)']),
+A('esp','fn','What does time.sleep(2) do?',null,['Waits 2 seconds','Waits 2 milliseconds','Sleeps the chip for good','Repeats 2 times'],'time.sleep counts in seconds. Use sleep_ms for milliseconds.',['Wait 3 seconds.','time.sleep(3)']),
+A('esp','lib','Which module do you import to wait or read time?',null,['time','clock','wait','timer2'],'time has sleep, sleep_ms and ticks_ms.',['Import time.','import time']),
+A('esp','lib','Which MicroPython module makes a simple web request?',null,['urequests','http2','fetch','browser'],'urequests is a small version of requests for microcontrollers.',['Import urequests.','import urequests']),
+A('esp','hw','What are the touch pins for?',null,['Feeling a finger touch without a button','Charging the battery','Playing sound','Updating code'],'They notice the small electric change when you touch them.',['Create t as a TouchPad on Pin 4.','t = TouchPad(Pin(4))']),
+A('esp','hw','Which line sets up a button on pin 0 with a pull-up?',null,['Pin(0, Pin.IN, Pin.PULL_UP)','Pin(0, Pin.OUT)','Button(0)','Pin(0).write()'],'IN means read, and PULL_UP keeps the pin HIGH until you press.',['Create button on pin 0 as input with pull-up.','button = Pin(0, Pin.IN, Pin.PULL_UP)']),
+A('esp','hw','What is PWM used for?',null,['Dimming an LED or setting motor speed','Connecting to Wi-Fi','Saving files','Reading Bluetooth'],'PWM switches a pin on and off quickly to control how much power goes out.',['Create p as a PWM on Pin 5.','p = PWM(Pin(5))']),
+A('cs','ds','Which structure links nodes with pointers and has no fixed size?',null,['Linked list','Array','Stack of fixed size','Matrix'],'Each node holds a value and a link to the next node.',['Write a Python class named Node.','class Node:']),
+A('cs','ds','What is a set good for?',null,['Keeping only unique items','Keeping items in order','Pairing keys and values','Sorting items'],'Adding the same item twice changes nothing.',['Create an empty set named s.','s = set()']),
+A('cs','ds','Which structure shows a family tree best?',null,['Tree','Stack','Queue','Array'],'Each person has children, so branches grow downward.',['Give a node a list of children in Python.','self.children = []']),
+A('cs','ds','Which structure shows roads between cities best?',null,['Graph','Stack','Set','Tuple'],'Cities are points and roads are the links between them.',['Create a dict g where A connects to B and C.','g = {"A": ["B", "C"]}']),
+A('cs','alg','How fast is linear search?',null,['O(n)','O(1)','O(log n)','O(n²)'],'It may look at every item once, so time grows with the list size.',['Write a Python loop over every x in a.','for x in a:']),
+A('cs','alg','What does a greedy algorithm do?',null,['Picks the best choice at each step','Tries every choice','Goes backwards','Sorts first'],'It never looks back. Giving change with the biggest coins first is greedy.',['Find the biggest value in list a.','max(a)']),
+A('cs','alg','What must every recursive function have?',null,['A base case that stops it','A loop','A global variable','A return of None'],'Without a stopping point, it would call itself forever.',['Write the Python base case that returns 0 when n is 0.','if n == 0: return 0']),
+A('cs','con','What is a bit?',null,['A 0 or a 1','8 bytes','A letter','A number from 0 to 9'],'It is the smallest piece of data. Eight bits make one byte.',['Write the binary number 101 in Python.','0b101']),
+A('cs','con','What does a compiler do?',null,['Turns your code into machine code','Runs code line by line','Fixes bugs','Saves files'],'The computer cannot read your code directly, so it needs the translated version.',['Print hi in Python.','print("hi")'])
+);
+const rnd=(()=>{let s=11;return()=>(s=s*16807%2147483647)/2147483647})();
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),pk=a=>a[Math.floor(rnd()*a.length)];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const F=(l,c,mk,rows)=>{const ns=rows.map(r=>r[1]);rows.forEach(([d,n,i,a])=>Q.push(A(l,c,mk(d),null,[n,...sh(ns.filter(x=>x!==n)).slice(0,3)],n+' '+d+'.',[i,a])))};
+const D=(l,c,rows)=>{const ds=rows.map(r=>r[1]);rows.forEach(([t,d,i,a])=>Q.push(A(l,c,'What is '+t+'?',null,[d,...sh(ds.filter(x=>x!==d)).slice(0,3)],cap(t)+' is '+d+'.',[i,a])))};
+const wn=v=>[v+1,v-1,v+2].map(String);
+const pr=(l,e)=>({py:`print(${e})`,js:`console.log(${e});`,java:`System.out.println(${e});`,cpp:`cout << ${e};`,c:`printf("%d", ${e});`})[l];
+const LP={py:n=>`t = 0\nfor i in range(${n}):\n    t += i\nprint(t)`,js:n=>`let t = 0;\nfor (let i = 0; i < ${n}; i++) {\n  t += i;\n}\nconsole.log(t);`,java:n=>`int t = 0;\nfor (int i = 0; i < ${n}; i++) {\n    t += i;\n}\nSystem.out.println(t);`,cpp:n=>`int t = 0;\nfor (int i = 0; i < ${n}; i++) {\n    t += i;\n}\ncout << t;`,c:n=>`int t = 0;\nfor (int i = 0; i < ${n}; i++) {\n    t += i;\n}\nprintf("%d", t);`};
+const OG=(l,k)=>{const seen=new Set();let t=0,g=0;
+while(seen.size<k&&g++<600){
+const a=ri(5,30),b=ri(2,9),c=ri(2,9),n=ri(3,8),x=ri(1,20),y=ri(1,20),w=pk(['code','python','chip','loop','array','pin','byte','wifi','logic','debug']);
+const m=t++%10;let code,r,ex,fx,wr;
+if(m==0){const e=`${a} % ${b}`;r=a%b;code=pr(l,e);ex=`% gives what is left over. ${a} divided by ${b} leaves ${r}.`;fx=[`Write the left-over of ${a} divided by ${b}.`,e]}
+else if(m==1){const e=l=='py'?`${a} // ${b}`:l=='js'?`Math.floor(${a} / ${b})`:`${a} / ${b}`;r=Math.floor(a/b);code=pr(l,e);ex=(l=='py'?'// drops the decimals.':l=='js'?'Math.floor rounds down.':'Two whole numbers divide as whole numbers, so the decimals are dropped.')+` ${a} and ${b} give ${r}.`;fx=[`Write ${a} divided by ${b} as a whole number.`,e]}
+else if(m==2){const e=`${a} + ${b} * ${c}`;r=a+b*c;code=pr(l,e);ex=`Multiply first: ${b} * ${c} = ${b*c}. Then add ${a} to get ${r}.`;fx=[`Write ${a} plus ${b} times ${c}.`,e]}
+else if(m==3){const e=`(${a} + ${b}) * ${c}`;r=(a+b)*c;code=pr(l,e);ex=`Brackets first: ${a} + ${b} = ${a+b}. Then times ${c} gives ${r}.`;fx=[`Write the sum of ${a} and ${b}, all times ${c}.`,e]}
+else if(m==4){const e=l=='cpp'?`(${x} > ${y})`:`${x} > ${y}`,v=x>y;const T={py:['True','False'],js:['true','false'],java:['true','false'],cpp:['1','0'],c:['1','0']}[l];r=v?T[0]:T[1];wr=[v?T[1]:T[0],...({py:['None','Error'],js:['undefined','Error'],java:['null','Error'],cpp:['true','Error'],c:['true','Error']}[l])];code=pr(l,e);ex=`${x} is ${v?'':'not '}bigger than ${y}, so the answer is ${r}.`;fx=[`Write the check that ${x} is bigger than ${y}.`,`${x} > ${y}|(${x} > ${y})`]}
+else if(m==5){const E={py:`len("${w}")`,js:`"${w}".length`,java:`"${w}".length()`,cpp:`string("${w}").size()`,c:`(int)strlen("${w}")`}[l];r=w.length;code=pr(l,E);ex=`Count the letters in ${w}: there are ${r}.`;fx=[`Write the length of the text "${w}".`,E+(l=='c'?`|strlen("${w}")`:l=='cpp'?`|string("${w}").length()`:'')]}
+else if(m==6){r=n*(n-1)/2;code=LP[l](n);ex=`i goes from 0 to ${n-1}. Adding them gives ${r}.`;fx=[`Write the for loop header that counts i from 0 to ${n-1}.`,l=='py'?`for i in range(${n}):`:l=='js'?`for (let i = 0; i < ${n}; i++) {`:`for (int i = 0; i < ${n}; i++) {`]}
+else if(m==7){const V={py:`x = ${a}\nx += ${b}\nx *= ${c}\n`,js:`let x = ${a};\nx += ${b};\nx *= ${c};\n`}[l]||`int x = ${a};\nx += ${b};\nx *= ${c};\n`;r=(a+b)*c;code=V+pr(l,'x');ex=`x starts at ${a}, becomes ${a+b}, then ${r}.`;fx=[`Add ${b} to x with a short operator.`,`x += ${b}`]}
+else if(m==8){const ar=[ri(1,50),ri(1,50),ri(1,50),ri(1,50)],i=ri(0,3),s=ar.join(', ');const V={py:`a = [${s}]\n`,js:`const a = [${s}];\n`,java:`int[] a = {${s}};\n`}[l]||`int a[] = {${s}};\n`;r=ar[i];code=V+pr(l,`a[${i}]`);ex=`Counting starts at 0, so a[${i}] is item number ${i+1}: ${r}.`;fx=[`Get the item at index ${i} of the array a.`,`a[${i}]`]}
+else{const e={py:`max(${a}, ${b})`,js:`Math.max(${a}, ${b})`,java:`Math.max(${a}, ${b})`,cpp:`max(${a}, ${b})`,c:`(${a} > ${b} ? ${a} : ${b})`}[l];r=Math.max(a,b);code=pr(l,e);ex=`The bigger of ${a} and ${b} is ${r}.`;fx=[`Write the bigger of ${a} and ${b}.`,e]}
+if(seen.has(code))continue;seen.add(code);Q.push(A(l,'out','What does this print?',code,[String(r),...(wr||wn(r))],ex,fx))}};
+OG('py',16);OG('js',16);OG('java',17);OG('cpp',18);OG('c',22);
+const SG=k=>{const seen=new Set();let t=0,g=0;
+while(seen.size<k&&g++<300){
+const ns=sh(['Ann','Bo','Cy','Dee','Eli','Fay','Gus','Hal']).slice(0,4),ag=[];while(ag.length<4){const v=ri(10,40);if(!ag.includes(v))ag.push(v)}
+const tb='-- users (name, age)\n'+ns.map((n,i)=>`-- ${n}, ${ag[i]}`).join('\n')+'\n';
+const m=t++%8,N=ri(15,30),i=ri(0,3),so=ag.map((v,j)=>[v,ns[j]]).sort((p,q)=>p[0]-q[0]);
+let q,r,ex,d,wr;
+if(m==0||m==7){const lt=m==7;q=`SELECT COUNT(*) FROM users WHERE age ${lt?'<':'>'} ${N}`;r=ag.filter(v=>lt?v<N:v>N).length;ex=`WHERE keeps the users ${lt?'younger':'older'} than ${N}. COUNT(*) counts them: ${r}.`;d=`Count the users ${lt?'younger':'older'} than ${N}.`}
+else if(m==1){q='SELECT MAX(age) FROM users';r=Math.max(...ag);ex=`MAX gives the biggest age: ${r}.`;d='Get the biggest age.'}
+else if(m==2){q='SELECT MIN(age) FROM users';r=Math.min(...ag);ex=`MIN gives the smallest age: ${r}.`;d='Get the smallest age.'}
+else if(m==3){q='SELECT SUM(age) FROM users';r=ag.reduce((p,v)=>p+v,0);ex=`SUM adds all the ages: ${r}.`;d='Add up all the ages.'}
+else if(m==4){q=`SELECT name FROM users WHERE age = ${ag[i]}`;r=ns[i];wr=ns.filter(x=>x!==r);ex=`Only ${r} is ${ag[i]}.`;d=`Get the name of the user aged ${ag[i]}.`}
+else if(m==5){q='SELECT name FROM users ORDER BY age DESC LIMIT 1';r=so[3][1];wr=ns.filter(x=>x!==r);ex=`DESC puts the oldest first and LIMIT 1 keeps one row: ${r}.`;d='Get the name of the oldest user.'}
+else{q='SELECT name FROM users ORDER BY age ASC LIMIT 1';r=so[0][1];wr=ns.filter(x=>x!==r);ex=`ASC puts the youngest first and LIMIT 1 keeps one row: ${r}.`;d='Get the name of the youngest user.'}
+const code=tb+q+';';if(seen.has(code))continue;seen.add(code);Q.push(A('sql','out','What does this query return?',code,[String(r),...(wr||wn(r))],ex,[d,q]))}};
+SG(22);
+F('py','fn',d=>`Which function ${d}?`,[
+['gives the length of a list','len','Get the length of list a.','len(a)'],
+['makes numbers from 0 up to n','range','Write a range that counts 0 to 4.','range(5)'],
+['reads text typed by the user','input','Read a line into name.','name = input()'],
+['turns text into a whole number','int','Turn s into a whole number.','int(s)'],
+['adds up all items of a list','sum','Add up the list a.','sum(a)'],
+['gives the biggest item','max','Get the biggest of list a.','max(a)'],
+['gives the smallest item','min','Get the smallest of list a.','min(a)'],
+['shows the type of a value','type','Get the type of x.','type(x)'],
+['makes a new sorted list','sorted','Make a sorted copy of a.','sorted(a)'],
+['rounds a number','round','Round x.','round(x)'],
+['gives the size of a number without its sign','abs','Get the absolute value of x.','abs(x)'],
+['turns a value into text','str','Turn x into text.','str(x)'],
+['shows text on the screen','print','Print the word hi.','print("hi")'],
+['opens a file','open','Open data.txt.','open("data.txt")']]);
+F('js','lib',d=>`Which built-in ${d}?`,[
+['adds an item to the end of an array','push','Add 5 to array a.','a.push(5)'],
+['removes the last item of an array','pop','Remove the last item of a.','a.pop()'],
+['makes a new array by changing every item','map','Double every item of a.','a.map(n => n * 2)|a.map((n) => n * 2)'],
+['keeps only items that pass a test','filter','Keep the items of a bigger than 3.','a.filter(n => n > 3)|a.filter((n) => n > 3)'],
+['joins array items into text','join','Join a with commas.','a.join(",")'],
+['turns text into a whole number','parseInt','Turn s into a whole number.','parseInt(s)'],
+['splits text into an array','split','Split s at commas.','s.split(",")'],
+['checks if text contains other text','includes','Check that s contains hi.','s.includes("hi")'],
+['rounds down to a whole number','Math.floor','Round x down.','Math.floor(x)'],
+['shows a message in the console','console.log','Log hi.','console.log("hi")'],
+['runs code after a delay','setTimeout','Run fn after 500 ms.','setTimeout(fn, 500)'],
+['turns JSON text into an object','JSON.parse','Parse the text s.','JSON.parse(s)'],
+['finds the biggest of some numbers','Math.max','Get the biggest of 3 and 7.','Math.max(3, 7)'],
+['does something for each array item','forEach','Log every item of a.','a.forEach(n => console.log(n))|a.forEach((n) => console.log(n))']]);
+F('java','lib',d=>`Which method ${d}?`,[
+['gives the length of a String','length()','Get the length of s.','s.length()'],
+['gets one letter of a String','charAt()','Get the first letter of s.','s.charAt(0)'],
+['checks if two Strings have the same text','equals()','Compare a and b.','a.equals(b)'],
+['adds an item to an ArrayList','add()','Add 5 to list.','list.add(5)'],
+['gets an item from an ArrayList','get()','Get item 0 of list.','list.get(0)'],
+['gives how many items an ArrayList has','size()','Get the size of list.','list.size()'],
+['makes all letters capital','toUpperCase()','Make s capital.','s.toUpperCase()'],
+['turns text into an int','Integer.parseInt()','Turn s into an int.','Integer.parseInt(s)'],
+['gives the biggest of two numbers','Math.max()','Get the biggest of 3 and 7.','Math.max(3, 7)'],
+['prints a line on the screen','System.out.println()','Print Hi.','System.out.println("Hi")'],
+['reads a whole line from a Scanner','nextLine()','Read a line from in.','in.nextLine()'],
+['rounds a number','Math.round()','Round x.','Math.round(x)'],
+['gives a random number from 0 to 1','Math.random()','Get a random number.','Math.random()'],
+['checks if a String is empty','isEmpty()','Check if s is empty.','s.isEmpty()']]);
+F('cpp','lib',d=>`Which function ${d}?`,[
+['prints to the screen','cout','Print x.','cout << x'],
+['reads from the keyboard','cin','Read into x.','cin >> x'],
+['adds an item to the end of a vector','push_back','Add 5 to vector v.','v.push_back(5)'],
+['gives how many items a vector has','size','Get the size of v.','v.size()'],
+['sorts a range of items','sort','Sort v.','sort(v.begin(), v.end())|std::sort(v.begin(), v.end())'],
+['gives the bigger of two values','max','Get the bigger of 3 and 7.','max(3, 7)|std::max(3, 7)'],
+['gives the square root','sqrt','Get the square root of 9.','sqrt(9)|std::sqrt(9)'],
+['raises a number to a power','pow','Write 2 to the power of 3.','pow(2, 3)|std::pow(2, 3)'],
+['turns a number into a string','to_string','Turn 5 into a string.','to_string(5)|std::to_string(5)'],
+['gives the length of a string','length','Get the length of s.','s.length()|s.size()'],
+['removes the last item of a vector','pop_back','Remove the last item of v.','v.pop_back()'],
+['gives the size of a number without its sign','abs','Get the absolute value of x.','abs(x)|std::abs(x)'],
+['reads a whole line of text','getline','Read a line into s.','getline(cin, s)'],
+['swaps two values','swap','Swap a and b.','swap(a, b)|std::swap(a, b)']]);
+F('c','lib',d=>`Which function ${d}?`,[
+['prints text to the screen','printf','Print hi.','printf("hi")'],
+['reads input from the keyboard','scanf','Read an int into x.','scanf("%d", &x)'],
+['gives the length of a string','strlen','Get the length of s.','strlen(s)'],
+['copies one string into another','strcpy','Copy src into dest.','strcpy(dest, src)'],
+['compares two strings','strcmp','Compare a and b.','strcmp(a, b)'],
+['asks for memory while the program runs','malloc','Ask for room for 10 ints.','malloc(10 * sizeof(int))'],
+['gives memory back','free','Free p.','free(p)'],
+['gives the square root','sqrt','Get the square root of 9.','sqrt(9)'],
+['raises a number to a power','pow','Write 2 to the power of 3.','pow(2, 3)'],
+['gives a random number','rand','Get a random number.','rand()'],
+['gives the size of an int without its sign','abs','Get the absolute value of x.','abs(x)'],
+['reads one character','getchar','Read one character.','getchar()'],
+['writes one character','putchar','Write the letter A.','putchar("A")|putchar(65)'],
+['turns a string into an int','atoi','Turn s into an int.','atoi(s)']]);
+F('sql','con',d=>`Which SQL keyword ${d}?`,[
+['sorts the rows','ORDER BY','Sort users by age.','SELECT * FROM users ORDER BY age'],
+['limits how many rows come back','LIMIT','Get 5 users.','SELECT * FROM users LIMIT 5'],
+['filters groups after GROUP BY','HAVING','Show ages with more than 2 users.','SELECT age FROM users GROUP BY age HAVING COUNT(*) > 2'],
+['links rows of two tables','JOIN','Join orders to users on user_id.','SELECT * FROM orders JOIN users ON orders.user_id = users.id'],
+['joins the results of two queries','UNION','Combine the ids of a and b.','SELECT id FROM a UNION SELECT id FROM b'],
+['makes a new table','CREATE TABLE','Create table t with column id INT.','CREATE TABLE t (id INT)'],
+['removes a whole table','DROP TABLE','Drop table t.','DROP TABLE t'],
+['changes the shape of a table','ALTER TABLE','Add column age INT to users.','ALTER TABLE users ADD age INT'],
+['checks if a value is missing','IS NULL','Get users with no age.','SELECT * FROM users WHERE age IS NULL'],
+['renames a column in the result','AS','Show age as years.','SELECT age AS years FROM users'],
+['checks a value against a list','IN','Get users aged 1 or 2.','SELECT * FROM users WHERE age IN (1, 2)'],
+['checks a value is between two numbers','BETWEEN','Get ages 10 to 20.','SELECT * FROM users WHERE age BETWEEN 10 AND 20'],
+['gives the smallest value','MIN','Get the smallest age.','SELECT MIN(age) FROM users'],
+['sorts from small to big','ASC','Sort users by age, small to big.','SELECT * FROM users ORDER BY age ASC']]);
+[['makes a box that groups content','div'],['wraps a bit of text inside a line','span'],['makes text important (bold)','strong'],['makes text emphasised (italic)','em'],['makes a numbered list','ol'],['makes one list item','li'],['makes a clickable button','button'],['makes a table','table'],['makes a table row','tr'],['makes a table cell','td'],['groups inputs to send','form'],['names a form field','label'],['holds the main menu links','nav'],['holds the top part of a page','header'],['holds the bottom part of a page','footer'],['groups one part of a page','section'],['makes a second-level heading','h2'],['makes a big text box','textarea'],['makes a drop-down menu','select'],['holds the main content','main']].forEach(([d,t],_,all)=>Q.push(A('html','con',`Which tag ${d}?`,null,[`<${t}>`,...sh(all.map(r=>r[1]).filter(x=>x!==t)).slice(0,3).map(x=>`<${x}>`)],`<${t}> ${d}.`,[`Write a ${t} tag that says Hi.`,`<${t}>Hi</${t}>`])));
+[['color','changes the text colour','red'],['background','sets the background','blue'],['font-size','sets the text size','20px'],['margin','adds space outside an element','10px'],['border','draws a line around an element','1px solid black'],['width','sets how wide an element is','100px'],['height','sets how tall an element is','50px'],['text-align','lines up text left, right or centre','center'],['font-weight','makes text bold or thin','bold'],['border-radius','rounds the corners','8px'],['opacity','makes an element see-through','0.5'],['display','sets how an element is laid out','block'],['gap','sets the space between flex items','10px'],['position','sets how an element is placed','relative'],['cursor','changes the mouse pointer','pointer'],['line-height','sets the space between lines','1.5']].forEach(([p,d,v],_,all)=>Q.push(A('html','con',`Which CSS property ${d}?`,null,[p,...sh(all.map(r=>r[0]).filter(x=>x!==p)).slice(0,3)],`${p} ${d}.`,[`Write the CSS line that sets ${p} to ${v}.`,`${p}: ${v}`])));
+F('ard','fn',d=>`Which function ${d}?`,[
+['sets a pin as input or output','pinMode()','Set pin 4 as input.','pinMode(4, INPUT)'],
+['switches a pin HIGH or LOW','digitalWrite()','Set pin 4 LOW.','digitalWrite(4, LOW)'],
+['reads a button or switch','digitalRead()','Read pin 4.','digitalRead(4)'],
+['reads a sensor as a number from 0 to 1023','analogRead()','Read A1.','analogRead(A1)'],
+['makes a PWM signal for dimming','analogWrite()','Write 100 to pin 3.','analogWrite(3, 100)'],
+['pauses the program for some milliseconds','delay()','Wait 2 seconds.','delay(2000)'],
+['gives the time since the board started','millis()','Get the time since start.','millis()'],
+['plays a note on a speaker','tone()','Play 262 Hz on pin 8.','tone(8, 262)'],
+['stops the sound','noTone()','Stop the sound on pin 8.','noTone(8)'],
+['starts serial communication','Serial.begin()','Start serial at 115200.','Serial.begin(115200)'],
+['prints text and goes to a new line','Serial.println()','Print ok.','Serial.println("ok")'],
+['prints text without a new line','Serial.print()','Print ok on the same line.','Serial.print("ok")'],
+['changes a number from one range to another','map()','Map x from 0-1023 to 0-255.','map(x, 0, 1023, 0, 255)'],
+['keeps a number inside limits','constrain()','Keep x between 0 and 10.','constrain(x, 0, 10)'],
+['gives a random number','random()','Get a random number below 10.','random(10)'],
+['waits a very short time in microseconds','delayMicroseconds()','Wait 100 microseconds.','delayMicroseconds(100)'],
+['measures how long a pin stays HIGH','pulseIn()','Measure the HIGH time on pin 7.','pulseIn(7, HIGH)'],
+['runs a function when a pin changes','attachInterrupt()','Call isr when pin 2 changes.','attachInterrupt(digitalPinToInterrupt(2), isr, CHANGE)']]);
+D('ard','hw',[
+['PWM','a fast on-off signal that acts like a smaller voltage','Write 64 to pin 5.','analogWrite(5, 64)'],
+['I2C','a two-wire way for chips to talk','Start the Wire library.','Wire.begin()'],
+['SPI','a fast way for chips to talk using 4 wires','Include SPI.h.','#include <SPI.h>'],
+['UART','serial communication with TX and RX pins','Start Serial at 9600.','Serial.begin(9600)'],
+['a breadboard','a board for building circuits without soldering','Set pin 6 as output.','pinMode(6, OUTPUT)'],
+['a sensor','a part that measures something, like heat or light','Read A2.','analogRead(A2)'],
+['a relay','a switch a pin can use to control big loads','Turn pin 7 on.','digitalWrite(7, HIGH)'],
+['a servo','a motor that moves to an angle you choose','Include Servo.h.','#include <Servo.h>'],
+['a potentiometer','a knob that gives a changing voltage','Read A0.','analogRead(A0)'],
+['an LED','a small light that needs a resistor','Turn pin 13 off.','digitalWrite(13, LOW)'],
+['switch bounce','many fast on-off readings when you press a button','Wait 50 ms.','delay(50)'],
+['HIGH','the pin is at full voltage (5 V on an Uno)','Set pin 3 HIGH.','digitalWrite(3, HIGH)'],
+['the bootloader','a small program that lets you upload code over USB','Start Serial at 9600.','Serial.begin(9600)'],
+['a sketch','an Arduino program','Write an empty loop function.','void loop() {}'],
+['flash memory','where your program is stored when the power is off','Write an empty setup function.','void setup() {}']]);
+F('esp','fn',d=>`Which call ${d}?`,[
+['sets up a pin','Pin()','Make led on pin 2 as output.','led = Pin(2, Pin.OUT)'],
+['turns a pin on','pin.value(1)','Turn pin on.','pin.value(1)'],
+['turns a pin off','pin.value(0)','Turn pin off.','pin.value(0)'],
+['reads a pin (0 or 1)','pin.value()','Read pin.','pin.value()'],
+['waits for some seconds','time.sleep()','Wait 1 second.','time.sleep(1)'],
+['waits for some milliseconds','time.sleep_ms()','Wait 100 ms.','time.sleep_ms(100)'],
+['joins a Wi-Fi network','wlan.connect()','Connect with ssid and pw.','wlan.connect(ssid, pw)'],
+['turns the Wi-Fi radio on','wlan.active()','Turn wlan on.','wlan.active(True)'],
+['checks if Wi-Fi is connected','wlan.isconnected()','Check wlan.','wlan.isconnected()'],
+['sets up PWM on a pin','PWM()','Create pwm on Pin 5.','pwm = PWM(Pin(5))'],
+['sets how bright an LED is with PWM','pwm.duty()','Set duty to 512.','pwm.duty(512)'],
+['reads an analog voltage','adc.read()','Read adc.','adc.read()'],
+['makes the chip sleep to save power','machine.deepsleep()','Sleep for 1000 ms.','machine.deepsleep(1000)'],
+['restarts the chip','machine.reset()','Restart the chip.','machine.reset()'],
+['gives the time in milliseconds since start','time.ticks_ms()','Get the ticks.','time.ticks_ms()'],
+['shows text in the terminal','print()','Print ok.','print("ok")'],
+['makes a random whole number','random.randint()','Get a random number 1 to 6.','random.randint(1, 6)'],
+['asks a web address for data','urequests.get()','Get url.','urequests.get(url)']]);
+D('esp','hw',[
+['an ESP32','a chip with two cores, Wi-Fi and Bluetooth','Import machine.','import machine'],
+['GPIO','a pin you can control with code','Set pin 4 as output.','p = Pin(4, Pin.OUT)'],
+['an ADC pin','a pin that turns voltage into a number','Create adc on pin 35.','adc = ADC(Pin(35))'],
+['a DAC pin','a pin that makes a real analog voltage','Create dac on pin 25.','dac = DAC(Pin(25))'],
+['I2C','a two-wire connection for sensors','Import I2C from machine.','from machine import I2C'],
+['UART','serial communication with TX and RX','Import UART from machine.','from machine import UART'],
+['MicroPython','a small version of Python for chips','Print hello.','print("hello")'],
+['the boot button','a button used to put the chip in upload mode','Import Pin from machine.','from machine import Pin'],
+['the REPL','a prompt where you type MicroPython and run it at once','Print 1 + 1.','print(1 + 1)'],
+['main.py','the file MicroPython runs after it starts','Print ready.','print("ready")'],
+['boot.py','a file that runs first, before main.py','Import network.','import network'],
+['Wi-Fi station mode','the ESP32 joins your router','Create a station object wlan.','wlan = network.WLAN(network.STA_IF)'],
+['Wi-Fi access point mode','the ESP32 makes its own network','Create an access point object ap.','ap = network.WLAN(network.AP_IF)'],
+['Bluetooth LE','a low-power Bluetooth for small data','Import bluetooth.','import bluetooth'],
+['a watchdog timer','a timer that restarts the chip if it freezes','Import WDT from machine.','from machine import WDT'],
+['3.3 V','the voltage the ESP32 pins use','Turn on pin 2.','Pin(2, Pin.OUT).value(1)'],
+['an RTC','a clock that keeps the time','Create rtc.','rtc = RTC()']]);
+[['finding an item in an unsorted list','O(n)','You may have to check every item.'],['reading array item i','O(1)','The position is found with simple maths.'],['binary search in a sorted list','O(log n)','Each step cuts the range in half.'],['sorting with merge sort','O(n log n)','It splits log n times and merges n items each time.'],['sorting with bubble sort','O(n²)','It compares almost every pair of items.'],['adding to the end of a Python list','O(1)','Usually nothing has to move.'],['looking up a key in a dict','O(1)','The hash jumps straight to the spot.'],['a loop inside a loop over the same list','O(n²)','n times n steps.'],['inserting at the start of an array','O(n)','Every item has to move one place.'],['pushing onto a stack','O(1)','You only touch the top.']].forEach(([o,r,w],k)=>Q.push(A('cs','alg','What is the time complexity of '+o+'?',null,[r,...sh(['O(1)','O(log n)','O(n)','O(n log n)','O(n²)'].filter(x=>x!==r)).slice(0,3)],w,[['Write a Python for loop over range(n).','for i in range(n):'],['Write the Python line that gets the length of list a.','len(a)'],['Write a Python function header named f with input x.','def f(x):'],['Write a Python line that appends 1 to list a.','a.append(1)'],['Write a Python dict d with key a set to 1.','d = {"a": 1}']][k%5])));
+D('cs','con',[
+['a variable','a name that stores a value','Set x to 5 in Python.','x = 5'],
+['a function','a block of code you can reuse','Write a function header named f.','def f():'],
+['a loop','code that repeats','Write a while loop that runs forever.','while True:'],
+['a bug','a mistake in a program','Print bug.','print("bug")'],
+['an algorithm','a list of steps to solve a problem','Write a function header named solve.','def solve():'],
+['a string','text in code','Set s to hi.','s = "hi"'],
+['a boolean','a value that is True or False','Set ok to True.','ok = True'],
+['an array','a row of items you reach by index','Make a list a of 1, 2, 3.','a = [1, 2, 3]'],
+['a class','a plan for making objects','Write a class named Dog.','class Dog:'],
+['an object','one thing made from a class','Make a Dog named d.','d = Dog()'],
+['a dictionary','a store of keys and values','Make a dict d with key a set to 1.','d = {"a": 1}'],
+['an IP address','a number that names a device on a network','Set ip to 127.0.0.1.','ip = "127.0.0.1"'],
+['a byte','8 bits','Write 255 in hex.','0xff'],
+['open source','code that anyone can read and use','Print open.','print("open")'],
+['debugging','finding and fixing bugs','Print fixed.','print("fixed")']]);
+const dif=q=>{if(q[9])return q[9];const n=q[3]?q[3].split('\n').length:0;let d=1;if(q[3])d+=n>=5?2:n>=3?1:0;if(q[1]==='alg')d+=2;else if(q[1]==='ds')d+=1;if(q[1]==='out'&&n)d+=1;if(q[8]){const L2=q[8][1].length;if(L2>=16)d++;if(L2>=30)d++;if(L2>=48)d++}if(q[2].length>70)d++;return Math.min(5,d)};
+const BS={ard:'cpp',esp:'py'};
+const PRT={py:e=>`print(${e})`,js:e=>`console.log(${e});`,java:e=>`System.out.println(${e});`,cpp:e=>`cout << ${e};`,c:e=>`printf("%d", ${e});`,ard:e=>`Serial.println(${e});`,esp:e=>`print(${e})`};
+const BT={py:['True','False'],js:['true','false'],java:['true','false'],cpp:['1','0'],c:['1','0'],ard:['1','0'],esp:['True','False']};
+const BW={py:['None','Error'],js:['undefined','Error'],java:['null','Error'],cpp:['true','Error'],c:['true','Error'],ard:['true','Error'],esp:['None','Error']};
+const WD=['code','python','chip','loop','array','pixel','board','servo','sensor','signal','byte','logic','debug'];
+const TP=[
+{c:{py:'def f(x):\n    return x * {a} + {b}\n{P:f({n})}',js:'function f(x) {\n  return x * {a} + {b};\n}\n{P:f({n})}',j:'int f(int x) {\n    return x * {a} + {b};\n}\n{P:f({n})}'},
+s:v=>{const r=v.n*v.a+v.b;return{r,ex:`f(x) is x * ${v.a} + ${v.b}. For x = ${v.n} that is ${r}.`,fi:'Write the header of function f with input x.',fa:{py:'def f(x):',js:'function f(x) {',d:'int f(int x) {'}}}},
+{c:{py:'x = {n}\nif x > {a}:\n    {S:"big"}\nelse:\n    {S:"small"}',js:'let x = {n};\nif (x > {a}) {\n  {S:"big"}\n} else {\n  {S:"small"}\n}',j:'int x = {n};\nif (x > {a}) {\n    {S:"big"}\n} else {\n    {S:"small"}\n}'},
+s:v=>{const r=v.n>v.a?'big':'small';return{r,wr:[r=='big'?'small':'big','nothing','Error'],ex:`x is ${v.n}. ${v.n} is ${v.n>v.a?'':'not '}bigger than ${v.a}, so it prints ${r}.`,fi:`Write the if line that checks x is bigger than ${v.a}.`,fa:{py:`if x > ${v.a}:`,d:`if (x > ${v.a}) {`}}}},
+{c:{py:'c = 0\nfor i in range(1, {n} + 1):\n    if i % 2 == 0:\n        c += 1\n{P:c}',js:'let c = 0;\nfor (let i = 1; i <= {n}; i++) {\n  if (i % 2 === 0) c++;\n}\n{P:c}',j:'int c = 0;\nfor (int i = 1; i <= {n}; i++) {\n    if (i % 2 == 0) c++;\n}\n{P:c}'},
+s:v=>{const r=Math.floor(v.n/2);return{r,ex:`The even numbers from 1 to ${v.n} are ${r} in total.`,fi:'Write the check that i is even.',fa:{js:'i % 2 === 0|i % 2 == 0',d:'i % 2 == 0'}}}},
+{c:{py:'n = 1\nwhile n < {x}:\n    n *= 2\n{P:n}',js:'let n = 1;\nwhile (n < {x}) {\n  n *= 2;\n}\n{P:n}',j:'int n = 1;\nwhile (n < {x}) {\n    n *= 2;\n}\n{P:n}'},
+s:v=>{let r=1;while(r<v.x)r*=2;return{r,ex:`n doubles (1, 2, 4, 8...) until it is not below ${v.x}. It stops at ${r}.`,fi:`Write the while line that repeats while n is below ${v.x}.`,fa:{py:`while n < ${v.x}:`,d:`while (n < ${v.x}) {`}}}},
+{c:{py:'{B:{x} > {y} {o} {y} > {z}}',js:'{B:{x} > {y} {O} {y} > {z}}',j:'{B:{x} > {y} {O} {y} > {z}}'},
+s:v=>{const p=v.x>v.y,q=v.y>v.z,b=v.o=='and'?p&&q:p||q;return{b,ex:`${v.x} > ${v.y} is ${p}. ${v.y} > ${v.z} is ${q}. With ${v.o}, the answer is ${b}.`,fi:`Write the check that ${v.x} is bigger than ${v.y}.`,fa:`${v.x} > ${v.y}`}}},
+{c:{py:'s = "{w}"\n{P:s[0] + s[-1]}',js:'const s = "{w}";\n{P:s[0] + s[s.length - 1]}',java:'String s = "{w}";\n{P:s.charAt(0) + "" + s.charAt(s.length() - 1)}',cpp:'string s = "{w}";\ncout << s[0] << s.back();',c:'char s[] = "{w}";\nprintf("%c%c", s[0], s[strlen(s) - 1]);'},
+s:v=>{const w=v.w,r=w[0]+w.slice(-1);return{r,wr:[w.slice(-1)+w[0],w[0]+w[1],w[0]],ex:`The first letter is ${w[0]} and the last letter is ${w.slice(-1)}.`,fi:'Get the first letter of s.',fa:{js:'s[0]|s.charAt(0)',java:'s.charAt(0)',d:'s[0]'}}}},
+{c:{py:'a = [{s}]\nt = 0\nfor x in a:\n    t += x\n{P:t}',js:'const a = [{s}];\nlet t = 0;\nfor (const x of a) t += x;\n{P:t}',java:'int[] a = {{s}};\nint t = 0;\nfor (int x : a) t += x;\n{P:t}',cpp:'int a[] = {{s}};\nint t = 0;\nfor (int x : a) t += x;\n{P:t}',c:'int a[] = {{s}};\nint t = 0;\nfor (int i = 0; i < 4; i++) t += a[i];\n{P:t}'},
+s:(v,ar)=>{const r=ar.reduce((p,x)=>p+x,0);return{r,ex:`The loop adds every item: ${ar.join(' + ')} = ${r}.`,fi:'Write the loop header that goes over every item of a.',fa:{py:'for x in a:',js:'for (const x of a)|for (let x of a)',c:'for (int i = 0; i < 4; i++)',d:'for (int x : a)'}}}},
+{c:{py:'c = 0\nfor i in range({a}):\n    for j in range({b}):\n        c += 1\n{P:c}',js:'let c = 0;\nfor (let i = 0; i < {a}; i++) {\n  for (let j = 0; j < {b}; j++) {\n    c++;\n  }\n}\n{P:c}',j:'int c = 0;\nfor (int i = 0; i < {a}; i++) {\n    for (int j = 0; j < {b}; j++) {\n        c++;\n    }\n}\n{P:c}'},
+s:v=>({r:v.a*v.b,ex:`The inner loop runs ${v.b} times for each of the ${v.a} outer turns: ${v.a * v.b}.`,fi:`Write the inner loop header that counts j up to ${v.b}.`,fa:{py:`for j in range(${v.b}):`,js:`for (let j = 0; j < ${v.b}; j++) {`,d:`for (int j = 0; j < ${v.b}; j++) {`}})},
+{c:{py:'x = {a}\ny = {b}\nx = x + y\ny = x - y\n{P:y}',js:'let x = {a};\nlet y = {b};\nx = x + y;\ny = x - y;\n{P:y}',j:'int x = {a};\nint y = {b};\nx = x + y;\ny = x - y;\n{P:y}'},
+s:v=>({r:v.a,ex:`x becomes ${v.a + v.b}. Then y = ${v.a + v.b} - ${v.b} = ${v.a}.`,fi:'Write the line that sets y to x minus y.',fa:'y = x - y'})},
+{c:{py:'{P:{a} if {a} < {b} else {b}}',js:'{B:{a} < {b} ? {a} : {b}}',j:'{B:{a} < {b} ? {a} : {b}}'},
+s:v=>({r:Math.min(v.a,v.b),ex:`The check ${v.a} < ${v.b} picks the smaller number: ${Math.min(v.a,v.b)}.`,fi:`Write the smaller of ${v.a} and ${v.b}.`,fa:{py:`${v.a} if ${v.a} < ${v.b} else ${v.b}`,d:`${v.a} < ${v.b} ? ${v.a} : ${v.b}`}})}];
+const TG=(l,k,skip)=>{const bl=BS[l]||l,seen=new Set();let t=0,g=0;
+while(seen.size<k&&g++<900){const i=t++%TP.length;if(skip&&skip.includes(i))continue;const T=TP[i];
+const ar=[ri(1,30),ri(1,30),ri(1,30),ri(1,30)];
+const v={a:ri(2,9),b:ri(2,9),n:ri(3,9),x:ri(1,20),y:ri(1,20),z:ri(1,20),w:pk(WD),s:ar.join(', '),o:ri(0,1)?'and':'or'};v.O=v.o=='and'?'&&':'||';
+const o=T.s(v,ar);
+const code=(T.c[bl]||T.c.j).replace(/\{(\w)\}/g,(m,c)=>v[c]).replace(/\{([PSB]):([^}]*)\}/g,(m,c,e)=>c=='S'&&l=='c'?`printf(${e});`:PRT[l](c=='B'&&l=='cpp'?`(${e})`:e));
+if(seen.has(code))continue;seen.add(code);
+let r,wr=o.wr;if(o.b!==undefined){r=BT[l][o.b?0:1];wr=[BT[l][o.b?1:0],...BW[l]]}else{r=String(o.r);wr=wr||wn(o.r)}
+Q.push(A(l,'out',l=='ard'?'What shows on the Serial Monitor?':'What does this print?',code,[r,...wr],o.ex,[o.fi,typeof o.fa=='string'?o.fa:(o.fa[bl]||o.fa.d)]))}};
+TG('py',40);TG('js',40);TG('java',40);TG('cpp',40);TG('c',40);TG('ard',25,[5]);TG('esp',25);
+D('py','con',[
+['a list','an ordered group of items you can change','Make a list a of 1, 2, 3.','a = [1, 2, 3]'],
+['a dictionary','a group of key and value pairs','Make a dict d with key a set to 1.','d = {"a": 1}'],
+['a tuple','an ordered group of items you cannot change','Make a tuple t of 1 and 2.','t = (1, 2)'],
+['a set','a group of unique items','Make a set s of 1 and 2.','s = {1, 2}'],
+['a list comprehension','a short way to build a list in one line','Make the squares of 0 to 4.','[x * x for x in range(5)]'],
+['a lambda','a small function without a name','Write a lambda that doubles x.','lambda x: x * 2'],
+['a module','a file of code you can import','Import the math module.','import math'],
+['indentation','the spaces at the start of a line that show what belongs to a block','Write an if line that checks x > 1.','if x > 1:'],
+['None','the value that means nothing','Set x to nothing.','x = None'],
+['an f-string','a string that can hold values inside { }','Make an f-string with name.','f"Hi {name}"']]);
+D('js','con',[
+['a const variable','a name that cannot be given a new value','Declare const x as 1.','const x = 1'],
+['an object','a group of named values','Make an object o with a set to 1.','const o = { a: 1 }|let o = { a: 1 }'],
+['an array','an ordered list of values','Make an array a of 1, 2, 3.','const a = [1, 2, 3]|let a = [1, 2, 3]'],
+['a Promise','a value that will arrive later','Make a resolved promise.','Promise.resolve()'],
+['an arrow function','a short way to write a function','Write an arrow function add of a and b.','const add = (a, b) => a + b'],
+['the DOM','the page as a tree that JavaScript can change','Get the element with id box.','document.getElementById("box")'],
+['an event listener','code that runs when something happens, like a click','Listen for click on b.','b.addEventListener("click", fn)'],
+['NaN','the value that means not a number','Check if x is NaN.','isNaN(x)'],
+['a template string','text in backticks that can hold values','Make a template with name.','`Hi ${name}`'],
+['strict mode','a setting that catches common mistakes','Turn on strict mode.','"use strict"']]);
+D('java','con',[
+['a class','a plan for making objects','Write a public class named Dog.','public class Dog {}'],
+['an object','one thing made from a class','Make a Dog named d.','Dog d = new Dog()'],
+['a constructor','a method that sets up a new object','Write the Dog constructor header.','public Dog() {'],
+['inheritance','a class getting the features of a parent class','Make Dog extend Animal.','class Dog extends Animal {'],
+['an interface','a list of methods a class must have','Write an interface named Shape.','interface Shape {}'],
+['an exception','an error that happens while the program runs','Write the try line.','try {'],
+['a package','a folder-like group of classes','Write the package com.app.','package com.app;'],
+['the JVM','the program that runs Java bytecode','Compile Main.java.','javac Main.java'],
+['garbage collection','Java freeing memory you no longer use','Set d to null.','d = null'],
+['a generic','a type that takes another type, like List<String>','Make a List of Strings named l.','List<String> l = new ArrayList<>()']]);
+D('cpp','con',[
+['a pointer','a variable that holds an address','Make an int pointer p.','int* p|int *p'],
+['a reference','another name for a variable','Make a reference r to a.','int& r = a|int &r = a'],
+['a class','a plan for making objects','Write a class named Dog.','class Dog {};'],
+['a template','code that works with many types','Write a template header for T.','template <typename T>|template<typename T>'],
+['the STL','the standard library of containers and algorithms','Include vector.','#include <vector>'],
+['a constructor','a function that sets up an object','Write the Dog constructor header.','Dog() {'],
+['RAII','tying a resource to the life of an object','Make a unique_ptr to int named p.','unique_ptr<int> p|std::unique_ptr<int> p'],
+['a namespace','a named group that avoids name clashes','Write a namespace named app.','namespace app {}'],
+['a header file','a file that lists what code offers','Include my.h.','#include "my.h"'],
+['a segmentation fault','a crash from using memory you should not touch','Set p to nullptr.','p = nullptr']]);
+D('c','con',[
+['a pointer','a variable that holds an address','Make an int pointer p.','int *p|int* p'],
+['an array','a row of items of one type','Make an int array a of 3.','int a[3]'],
+['a struct','a group of different variables','Write a struct named P.','struct P {};'],
+['a macro','a name replaced by text before compiling','Define MAX as 10.','#define MAX 10'],
+['a header file','a file that lists functions you can use','Include stdio.h.','#include <stdio.h>'],
+['a string','an array of chars ending in zero','Make a string s holding hi.','char s[] = "hi"'],
+['NULL','a pointer that points to nothing','Set p to NULL.','p = NULL'],
+['malloc','a function that asks for memory','Ask for 4 bytes into p.','p = malloc(4)'],
+['a memory leak','memory you asked for and never gave back','Free p.','free(p)'],
+['the stack','memory for local variables that is freed on return','Declare a local int x.','int x']]);
+D('sql','con',[
+['a table','a grid of rows and columns that stores data','Create table t with column id INT.','CREATE TABLE t (id INT)'],
+['a row','one record in a table','Insert 1 into id of t.','INSERT INTO t (id) VALUES (1)'],
+['a column','one kind of data in a table, like age','Select the column age from users.','SELECT age FROM users'],
+['a database','a place that holds many tables','Create a database named shop.','CREATE DATABASE shop'],
+['NULL','a missing value','Select users where age is NULL.','SELECT * FROM users WHERE age IS NULL'],
+['an index','a structure that makes searches faster','Create an index named idx_age on users age.','CREATE INDEX idx_age ON users (age)'],
+['a view','a saved query you can use like a table','Create view v as all users.','CREATE VIEW v AS SELECT * FROM users'],
+['a transaction','a group of steps that all work or all fail','Start a transaction.','BEGIN'],
+['a subquery','a query inside another query','Get users whose id is in the user_id of orders.','SELECT * FROM users WHERE id IN (SELECT user_id FROM orders)'],
+['a LEFT JOIN','a join that keeps every row from the left table','Left join orders to users on user_id.','SELECT * FROM users LEFT JOIN orders ON users.id = orders.user_id'],
+['normalisation','splitting data into tables to avoid repeating it','Create table orders with user_id INT.','CREATE TABLE orders (user_id INT)'],
+['an alias','a short temporary name made with AS','Select name as n from users.','SELECT name AS n FROM users'],
+['SQL injection','an attack that sneaks SQL into an input box','Select all from users.','SELECT * FROM users'],
+['a default value','the value used when you give none','Write the column age INT with default 0.','age INT DEFAULT 0'],
+['a unique constraint','a rule that stops repeated values in a column','Write the column email TEXT unique.','email TEXT UNIQUE'],
+['COMMIT','the command that saves a transaction','Save the transaction.','COMMIT'],
+['ROLLBACK','the command that undoes a transaction','Undo the transaction.','ROLLBACK'],
+['TRUNCATE','a command that removes all rows from a table quickly','Empty table t.','TRUNCATE TABLE t'],
+['COALESCE','a function that gives the first value that is not NULL','Use 0 when age is NULL.','SELECT COALESCE(age, 0) FROM users'],
+['CASE','a way to choose a value with conditions','Write CASE WHEN age > 17 THEN 1 ELSE 0 END.','CASE WHEN age > 17 THEN 1 ELSE 0 END']]);
+const SG2=k=>{const seen=new Set();let t=0,g=0;
+while(seen.size<k&&g++<500){const m=t++%6;const us=sh(['Ann','Bo','Cy','Dee','Eli','Fay']).slice(0,3);
+const am=[];while(am.length<5){const v=ri(5,60);if(!am.includes(v))am.push(v)}
+const ou=m==5?[1,2,1,2,ri(1,2)]:[1,2,3,ri(1,3),ri(1,3)];
+const tb='-- users (id, name)\n'+us.map((n,i)=>`-- ${i+1}, ${n}`).join('\n')+'\n-- orders (user_id, amount)\n'+ou.map((u,i)=>`-- ${u}, ${am[i]}`).join('\n')+'\n';
+const u=ri(1,3),N=ri(10,50),i=ri(0,4);let q,r,ex,d,wr;
+const by=x=>ou.map((v,j)=>v==x?am[j]:null).filter(v=>v!==null);
+if(m==0){q=`SELECT SUM(amount) FROM orders WHERE user_id = ${u}`;r=by(u).reduce((p,v)=>p+v,0);ex=`The orders of user ${u} are ${by(u).join(', ')}. SUM adds them: ${r}.`;d=`Add up the amounts of user ${u}.`}
+else if(m==1){q=`SELECT COUNT(*) FROM orders WHERE amount > ${N}`;r=am.filter(v=>v>N).length;ex=`WHERE keeps the orders bigger than ${N}, and COUNT(*) counts them: ${r}.`;d=`Count the orders bigger than ${N}.`}
+else if(m==2){q=`SELECT name FROM users JOIN orders ON users.id = orders.user_id WHERE amount = ${am[i]}`;r=us[ou[i]-1];wr=us.filter(x=>x!==r).concat(['Nobody']);ex=`The order of ${am[i]} belongs to user ${ou[i]}. JOIN gives that user\u2019s name: ${r}.`;d=`Get the name of the user whose order is ${am[i]}.`}
+else if(m==3){const tot=[1,2,3].map(x=>[x,by(x).reduce((p,v)=>p+v,0)]).sort((p,w)=>w[1]-p[1]);if(tot[0][1]===tot[1][1])continue;q='SELECT user_id FROM orders GROUP BY user_id ORDER BY SUM(amount) DESC LIMIT 1';r=tot[0][0];wr=['1','2','3','0'].filter(x=>x!==String(r)).slice(0,3);ex=`GROUP BY adds up each user\u2019s orders. User ${r} has the biggest total, ${tot[0][1]}.`;d='Get the user_id with the biggest total amount.'}
+else if(m==4){q=`SELECT MAX(amount) FROM orders WHERE user_id = ${u}`;r=Math.max(...by(u));ex=`The orders of user ${u} are ${by(u).join(', ')}. The biggest is ${r}.`;d=`Get the biggest amount of user ${u}.`}
+else{q='SELECT name FROM users WHERE id NOT IN (SELECT user_id FROM orders)';r=us[2];wr=us.filter(x=>x!==r).concat(['Nobody']);ex=`Only users 1 and 2 have orders, so ${r} (user 3) has none.`;d='Get the name of the user with no orders.'}
+const code=tb+q+';';if(seen.has(code))continue;seen.add(code);Q.push(A('sql','out','What does the query return?',code,[String(r),...(wr||wn(r))],ex,[d,q]))}};
+SG2(30);
+const HT=rows=>{const ts=rows.map(r=>r[1]);rows.forEach(([d,t,v])=>Q.push(A('html','con',`Which tag ${d}?`,null,[`<${t}>`,...sh(ts.filter(x=>x!==t)).slice(0,3).map(x=>`<${x}>`)],`<${t}> ${d}.`,v?[`Write a ${t} tag.`,`<${t}>|<${t}/>|<${t} />`]:[`Write a ${t} tag that says Hi.`,`<${t}>Hi</${t}>`])))};
+HT([['makes a third-level heading','h3'],['breaks the line','br',1],['draws a line across the page','hr',1],['makes a field to type in','input',1],['plays a video','video'],['plays sound','audio'],['gives a drawing area','canvas'],['shows another page inside','iframe'],['shows a piece of code','code'],['keeps spaces and line breaks','pre'],['marks a long quote','blockquote'],['makes a table heading cell','th'],['makes a box you can open and close','details'],['names the box inside details','summary'],['wraps an image with its caption','figure'],['gives the caption for a figure','figcaption'],['holds side content','aside'],['holds a post that stands on its own','article'],['makes fine print','small'],['holds the table head','thead']]);
+const HC=rows=>{const ps=rows.map(r=>r[0]);rows.forEach(([p,d,v])=>Q.push(A('html','con',`Which CSS property ${d}?`,null,[p,...sh(ps.filter(x=>x!==p)).slice(0,3)],`${p} ${d}.`,[`Write the CSS line that sets ${p} to ${v}.`,`${p}: ${v}`])))};
+HC([['justify-content','lines up flex items along the main line','center'],['align-items','lines up flex items across the line','center'],['flex-direction','sets row or column for flex items','column'],['overflow','decides what happens when content is too big','hidden'],['z-index','sets which element is on top','10'],['transition','makes changes happen smoothly','all 0.3s'],['box-shadow','adds a shadow around a box','0 2px 4px black'],['text-decoration','adds or removes an underline','none'],['font-family','sets the font','Arial'],['visibility','hides an element but keeps its space','hidden'],['max-width','sets the biggest width allowed','600px'],['grid-template-columns','sets the columns of a grid','1fr 1fr']]);
+const PAL=['red','blue','green','orange','purple','black'];
+const HG=k=>{const seen=new Set();let t=0,g=0;
+while(seen.size<k&&g++<300){const m=t++%9,cs=sh(PAL);let code,r,ex,fx,q,wr;
+if(m<5){const[c1,c2,c3]=cs;let rules,an;
+if(m==0){rules=sh([`p { color: ${c1}; }`,`.c { color: ${c2}; }`,`#i { color: ${c3}; }`]);an=c3;ex='An id rule beats a class rule, and a class rule beats a tag rule. So the id colour wins.'}
+else if(m==1){rules=sh([`p { color: ${c1} !important; }`,`.c { color: ${c2}; }`,`#i { color: ${c3}; }`]);an=c1;ex='!important beats everything else, so the tag rule with !important wins.'}
+else if(m==2){rules=sh([`p { color: ${c1}; }`,`.c { color: ${c2}; }`]);an=c2;ex='A class rule is stronger than a tag rule, even if it comes first.'}
+else if(m==3){rules=[`.c { color: ${c1}; }`,`.c { color: ${c2}; }`];an=c2;ex='When two rules are equally strong, the one written last wins.'}
+else{rules=sh([`.c { color: ${c1}; }`,`#i { color: ${c2}; }`]);an=c2;ex='An id rule is stronger than a class rule.'}
+code=`<p class="c" id="i">Hi</p>\n<style>\n${rules.join('\n')}\n</style>`;r=an;q='What colour is the text?';wr=sh(PAL.filter(x=>x!==an)).slice(0,3);fx=[`Write a CSS rule that makes every p ${an}.`,`p { color: ${an}; }|p { color: ${an} }`]}
+else{const W=ri(5,30)*10,B=ri(1,4)*5,C=ri(1,3),tot=W+2*B+2*C;code=`div {\n  width: ${W}px;\n  padding: ${B}px;\n  border: ${C}px solid black;\n}`;q='How wide is the box on the page? (Use the default box sizing.)';ex=`${W} for the content + ${2*B} for padding on both sides + ${2*C} for border on both sides = ${tot}px.`;wr=[W,W+2*B,W+B+C,W+2*C].filter(x=>x!==tot).slice(0,3).map(x=>x+'px');r=tot+'px';fx=[`Write the CSS line that sets the width to ${W}px.`,`width: ${W}px`]}
+if(seen.has(code))continue;seen.add(code);Q.push(A('html','out',q,code,[String(r),...wr],ex,fx))}};
+HG(18);
+F('ard','fn',d=>`Which function ${d}?`,[
+['gives the bigger of two numbers','max()','Get the bigger of a and b.','max(a, b)'],
+['gives the smaller of two numbers','min()','Get the smaller of a and b.','min(a, b)'],
+['gives the size of a number without its sign','abs()','Get the absolute value of x.','abs(x)'],
+['gives the square of a number','sq()','Square x.','sq(x)'],
+['gives the square root','sqrt()','Get the square root of x.','sqrt(x)'],
+['sets the start of random numbers','randomSeed()','Seed with analog pin A0.','randomSeed(analogRead(A0))'],
+['moves a servo to an angle','myServo.write()','Move the servo to 90.','myServo.write(90)'],
+['connects a servo to a pin','myServo.attach()','Attach the servo to pin 9.','myServo.attach(9)'],
+['tells how many bytes wait on Serial','Serial.available()','Check Serial for waiting bytes.','Serial.available()'],
+['reads one byte from Serial','Serial.read()','Read a byte from Serial.','Serial.read()']]);
+D('ard','hw',[
+['a microcontroller','a tiny computer on one chip','Write an empty setup function.','void setup() {}'],
+['an Arduino Uno','a board with 14 digital pins and 6 analog pins','Set pin 13 as output.','pinMode(13, OUTPUT)'],
+['a digital pin','a pin that is only HIGH or LOW','Read pin 5.','digitalRead(5)'],
+['an analog pin','a pin that can read a range of voltages','Read A3.','analogRead(A3)'],
+['a shield','a board that plugs on top to add features','Include SPI.h.','#include <SPI.h>'],
+['a baud rate','the speed of serial communication','Start Serial at 9600.','Serial.begin(9600)'],
+['an interrupt','a signal that stops the code to run a special function','Call isr when pin 2 rises.','attachInterrupt(digitalPinToInterrupt(2), isr, RISING)'],
+['a pull-down resistor','a resistor that keeps a pin LOW when nothing is connected','Set pin 4 as input.','pinMode(4, INPUT)'],
+['a voltage divider','two resistors that lower a voltage','Read A1.','analogRead(A1)'],
+['a transistor','a tiny switch that lets a pin control more current','Turn pin 8 on.','digitalWrite(8, HIGH)'],
+['a stepper motor','a motor that moves in small exact steps','Include Stepper.h.','#include <Stepper.h>'],
+['an ultrasonic sensor','a sensor that measures distance with sound','Measure the echo on pin 7.','pulseIn(7, HIGH)'],
+['EEPROM','memory that keeps data when the power is off','Include EEPROM.h.','#include <EEPROM.h>'],
+['a global variable','a variable that every function can use','Declare int count as 0.','int count = 0'],
+['the loop function','the function that repeats forever','Write an empty loop function.','void loop() {}']]);
+F('esp','fn',d=>`Which call ${d}?`,[
+['makes a timer','Timer()','Create tim as Timer 0.','tim = Timer(0)'],
+['gives the Wi-Fi address and settings','wlan.ifconfig()','Get the Wi-Fi settings.','wlan.ifconfig()'],
+['reads the ADC as 0 to 65535','adc.read_u16()','Read adc as 16 bits.','adc.read_u16()'],
+['sets the ADC to read up to 3.3 V','adc.atten()','Set atten to 11 dB.','adc.atten(ADC.ATTN_11DB)'],
+['changes the PWM frequency','pwm.freq()','Set freq to 1000.','pwm.freq(1000)'],
+['lists the files on the chip','os.listdir()','List the files.','os.listdir()'],
+['opens a file to read it','open()','Open data.txt.','open("data.txt")'],
+['waits a few microseconds','time.sleep_us()','Wait 50 microseconds.','time.sleep_us(50)'],
+['talks to an MQTT server','MQTTClient()','Make client with id and server.','MQTTClient(id, server)'],
+['sets a pin to read with a pull-up','Pin.PULL_UP','Write the pull-up constant.','Pin.PULL_UP']]);
+D('esp','hw',[
+['a dual-core chip','a chip with two processors that can run tasks at once','Import _thread.','import _thread'],
+['a development board','a board with the chip, USB and pins ready to use','Print ready.','print("ready")'],
+['a strapping pin','a pin whose level at boot changes how the chip starts','Set pin 2 as output.','p = Pin(2, Pin.OUT)'],
+['flash memory','where the program and files are stored','List the files.','os.listdir()'],
+['firmware','the software that runs the chip, like MicroPython itself','Import sys.','import sys'],
+['an OTA update','updating the code over Wi-Fi','Import network.','import network'],
+['a hall sensor','a built-in sensor that feels magnets (older ESP32 chips)','Import esp32.','import esp32'],
+['capacitive touch','sensing a touch by a tiny change in capacitance','Create t as a TouchPad on Pin 4.','t = TouchPad(Pin(4))'],
+['a pull-up','a resistor that keeps an input HIGH until it is pulled down','Make a pulled-up input on pin 0.','p = Pin(0, Pin.IN, Pin.PULL_UP)'],
+['a UART port','a hardware serial port with TX and RX','Make UART 1 at 9600.','uart = UART(1, 9600)'],
+['an SPI bus','a fast bus for displays and SD cards','Import SPI from machine.','from machine import SPI'],
+['a Bluetooth beacon','a device that keeps announcing that it is there','Import bluetooth.','import bluetooth'],
+['a brownout','a reset caused by the power dropping too low','Restart the chip.','machine.reset()'],
+['the I2C address','the number that picks one device on an I2C bus','Scan the i2c bus.','i2c.scan()'],
+['a debounce','ignoring the many quick changes when a button is pressed','Wait 20 ms.','time.sleep_ms(20)']]);
+const CXX=['O(1)','O(log n)','O(n)','O(n log n)','O(n\u00b2)'];
+const GX2=[['Write a Python for loop over range(n).','for i in range(n):'],['Write the Python line that gets the length of list a.','len(a)'],['Write a Python function header named f with input x.','def f(x):'],['Write a Python line that appends 1 to list a.','a.append(1)'],['Write the Python line that gets the first item of list a.','a[0]']];
+const CG=k=>{const seen=new Set();let t=0,g=0;
+while(seen.size<k&&g++<900){const m=t++%8;let q='What does this print?',code=null,r,wr,ex,cat='alg',fx;
+if(m<2){const dq=m==1,ar=[];let c2=dq?'from collections import deque\nq = deque()\n':'s = []\n';const n=ri(4,6);
+for(let i=0;i<n;i++){if(ar.length>1&&ri(0,2)==0){if(dq){ar.shift();c2+='q.popleft()\n'}else{ar.pop();c2+='s.pop()\n'}}else{const v=ri(1,9);ar.push(v);c2+=(dq?'q':'s')+`.append(${v})\n`}}
+code=c2+(dq?'print(q[0])':'print(s[-1])');r=dq?ar[0]:ar[ar.length-1];cat='ds';
+ex=dq?`A queue gives out the oldest item first. The front item left is ${r}.`:`A stack gives back the newest item. pop removes the top, so the top left is ${r}.`;
+fx=dq?['Write the line that removes the front item of q.','q.popleft()']:['Write the line that looks at the top item of s.','s[-1]']}
+else if(m==2){const n=pk([16,32,64,100,200,500,1000,5000]);r=Math.floor(Math.log2(n))+1;q=`A sorted list has ${n} items. At most how many checks does binary search need?`;wr=[r+1,r-1,Math.ceil(n/2)].map(String);ex=`Each check cuts the list in half. ${n} items need about log2(${n}) + 1 = ${r} checks.`;fx=['Write the Python line that gets the middle index of lo and hi.','mid = (lo + hi) // 2']}
+else if(m==3){const K=ri(2,9),V=pk(['i','j','k']);const B=[[`for ${V} in range(n):\n    print(${V} * ${K})`,'O(n)','One loop that runs n times.'],[`for i in range(n):\n    for j in range(n):\n        print(i * ${K} + j)`,'O(n\u00b2)','A loop inside a loop: n times n steps.'],[`while n > 1:\n    n = n // 2\n    print(n + ${K})`,'O(log n)','n is cut in half each time, so there are only about log n steps.'],[`print(a[${K % 5}] + ${K})`,'O(1)','One step, whatever the size of the list.'],[`for i in range(n):\n    for j in range(i):\n        total += ${K}`,'O(n\u00b2)','The inner loop runs 0, 1, 2 ... n times: about n times n steps.'],[`for i in range(${K * 2}):\n    print(i)`,'O(1)','The loop runs a fixed number of times, however big n is.']][ri(0,5)];
+q='What is the time complexity of this code?';code=B[0];r=B[1];ex=B[2];wr=sh(CXX.filter(x=>x!==r)).slice(0,3);fx=GX2[ri(0,4)]}
+else if(m==4){const ty=ri(0,2);
+if(ty==0){const N=ri(3,6);r=[1,1,2,6,24,120,720][N];code=`def f(n):\n    if n <= 1:\n        return 1\n    return n * f(n - 1)\nprint(f(${N}))`;ex=`f(n) is n times f(n - 1), down to 1. So f(${N}) is ${r}.`;fx=['Write the check that n is 1 or less.','if n <= 1:']}
+else if(ty==1){const N=ri(3,8);r=N*(N+1)/2;code=`def s(n):\n    if n == 0:\n        return 0\n    return n + s(n - 1)\nprint(s(${N}))`;ex=`s(n) adds n to s(n - 1), down to 0. So s(${N}) is ${r}.`;fx=['Write the check that n equals 0.','if n == 0:']}
+else{const N=ri(4,8);r=[0,1,1,2,3,5,8,13,21][N];code=`def fib(n):\n    if n <= 2:\n        return 1\n    return fib(n - 1) + fib(n - 2)\nprint(fib(${N}))`;ex=`Each value is the sum of the two before it: 1, 1, 2, 3, 5, 8... So fib(${N}) is ${r}.`;fx=['Write the check that n is 2 or less.','if n <= 2:']}}
+else if(m==5){const a=[];while(a.length<5){const v=ri(1,40);if(!a.includes(v))a.push(v)}const b=a.slice();for(let i=0;i<4;i++)if(b[i]>b[i+1])[b[i],b[i+1]]=[b[i+1],b[i]];
+const f=x=>`[${x.join(', ')}]`;r=f(b);wr=[...new Set([f(a),f(a.slice().sort((p,w)=>p-w)),f(a.slice().reverse()),f([...a.slice(1),a[0]]),f(b.slice().reverse())].filter(x=>x!==r))].slice(0,3);if(wr.length<3)continue;
+code=`a = ${f(a)}\nfor i in range(4):\n    if a[i] > a[i + 1]:\n        a[i], a[i + 1] = a[i + 1], a[i]\nprint(a)`;ex='One pass swaps neighbours that are out of order. It moves the biggest number to the end, but does not sort everything.';fx=['Write the line that swaps a[i] and a[i + 1].','a[i], a[i + 1] = a[i + 1], a[i]']}
+else if(m==6){const K=ri(20,200),S=pk([7,10,11,13]);r=K%S;cat='ds';q=`A hash table has ${S} buckets and uses key % ${S}. Which bucket gets key ${K}?`;wr=[(r+1)%S,(r+2)%S,(r+3)%S].map(String);ex=`${K} divided by ${S} leaves ${r}, so the key goes to bucket ${r}.`;fx=['Write the Python expression for key % size.','key % size']}
+else{cat='ds';const ty=ri(0,2);
+if(ty==0){const h=ri(2,6);r=2**h;q=`A full binary tree has height ${h} (the root is at height 0). How many leaves does it have?`;ex=`Each level doubles the nodes, so the last level has 2 to the power of ${h} = ${r} leaves.`;fx=['Write 2 to the power of h in Python.','2 ** h']}
+else if(ty==1){const n=ri(5,40);r=n-1;q=`A tree has ${n} nodes. How many edges does it have?`;ex='Every node except the root has one edge up to its parent, so edges = nodes - 1.';fx=['Write n minus 1 in Python.','n - 1']}
+else{const L=ri(2,6);r=L;q=`A perfect binary tree has ${2**L-1} nodes. How many levels does it have?`;ex=`Levels hold 1, 2, 4, 8... nodes. ${2**L-1} nodes fill ${L} levels.`;fx=['Write 2 to the power of L minus 1 in Python.','2 ** L - 1']}}
+if(seen.has(q+code))continue;seen.add(q+code);Q.push(A('cs',cat,q,code,[String(r),...(wr||wn(r))],ex,fx))}};
+CG(50);
+const BP=(n,w)=>n.toString(2).padStart(w||1,'0');
+const uq=(r,arr)=>{const o=[];for(const x of arr){const v=String(x);if(v!==String(r)&&!o.includes(v))o.push(v);if(o.length==3)break}return o};
+const ORD=['1st','2nd','3rd','4th','5th','6th','7th','8th'];
+const BGEN=k=>{const seen=new Set();let t=0,g=0;
+while(seen.size<k&&g++<3000){const m=t++%19;let q,r,wr,ex,fx,d,code=null;
+if(m==0){const n=ri(2,15),bits=BP(n).split('').map((c,i,a)=>c=='1'?2**(a.length-1-i):0).filter(x=>x).join(' + ');q=`What is ${n} in binary?`;r=BP(n);wr=uq(r,[BP(n+1),BP(n-1),BP(n^1),BP(n+2),BP(n^2),BP(n*2)]);ex=`Split ${n} into powers of 2: ${bits}. Put a 1 for each power you use and a 0 for the others: ${r}.`;fx=['Write the Python call that turns n into binary text.','bin(n)'];d=1}
+else if(m==1){const L=ri(4,8),v=ri(2**(L-1),2**L-1),b=BP(v),tm=b.split('').map((c,i)=>c=='1'?2**(L-1-i):null).filter(x=>x!==null).join(' + ');q=`What is ${b} in decimal?`;r=v;wr=uq(r,[v+1,v-1,v+2,v-2,v*2]);ex=`Add the place values of the 1s: ${tm} = ${v}.`;fx=['Write the Python call that turns the text b from binary into a number.','int(b, 2)'];d=L<=5?1:2}
+else if(m==2){const a=ri(1,15),b=ri(1,15);q=`What is ${BP(a,4)} + ${BP(b,4)} in binary?`;r=BP(a+b);wr=uq(r,[BP(a+b+1),BP(a+b-1),BP(a|b),BP((a+b)^1),BP(a^b),BP(a+b+2)]);ex=`${a} + ${b} = ${a+b}, and ${a+b} is ${r} in binary.`;fx=['Write Python that adds a and b.','a + b'];d=3}
+else if(m==3){const v=ri(30,255),b=BP(v,8),c=b.split('1').length-1;q=`How many 1s are in ${b}?`;r=c;wr=uq(r,[c+1,c-1,c+2,8-c,c-2]);ex=`Count the 1s one by one. There are ${c}.`;fx=['Write Python that counts the 1s in the text b.','b.count("1")'];d=2}
+else if(m==4){const n=ri(5,1000),L=BP(n).length;q=`How many bits do you need to store the number ${n}?`;r=L;wr=uq(r,[L+1,L-1,L+2,L-2]);ex=`${n} is ${BP(n)} in binary. That is ${L} bits.`;fx=['Write Python for the number of bits in n.','n.bit_length()'];d=3}
+else if(m==5){const K=ri(3,12);q=`How many different values can ${K} bits store?`;r=2**K;wr=uq(r,[2*K,r-1,r*2,K*K,r+2*K]);ex=`Each extra bit doubles the choices. 2 to the power of ${K} is ${r}.`;fx=['Write 2 to the power of k in Python.','2 ** k'];d=2}
+else if(m==6){const K=ri(3,16);q=`What is the biggest number you can store in ${K} bits (no negative numbers)?`;r=2**K-1;wr=uq(r,[2**K,2**(K-1),2*K,2**K-2,r+2]);ex=`${K} bits have 2^${K} = ${2**K} values, from 0 up to ${r}.`;fx=['Write Python for 2 to the power of k, minus 1.','2 ** k - 1'];d=3}
+else if(m==7){const b=ri(2,16);q=`How many bits are in ${b} bytes?`;r=8*b;wr=uq(r,[b*4,b*16,b+8,b*10,b*2]);ex=`1 byte has 8 bits, so ${b} bytes have ${b} x 8 = ${r} bits.`;fx=[`Write ${b} bytes in bits in Python.`,`${b} * 8`];d=1}
+else if(m==8){const v=ri(16,255),b8=BP(v,8),h=x=>x.toString(16).toUpperCase().padStart(2,'0');
+if(ri(0,1)){const a=b8.slice(0,4),b=b8.slice(4);q=`What is ${a} ${b} in hexadecimal?`;r=h(v);wr=uq(r,[h(v^1),h(v^16),h((v+1)&255),h((v^15)&255),h((v-1)&255)]);ex=`Read each group of 4 bits. ${a} is ${parseInt(a,2).toString(16).toUpperCase()} and ${b} is ${parseInt(b,2).toString(16).toUpperCase()}. So the answer is ${r}.`;fx=['Write the Python call that gives the hex text of v.','hex(v)']}
+else{q=`What is 0x${h(v)} in binary?`;r=b8;wr=uq(r,[BP(v^1,8),BP(v^16,8),BP((v+1)&255,8),BP((v^15)&255,8)]);ex=`Each hex digit is 4 bits. ${h(v)[0]} is ${BP(parseInt(h(v)[0],16),4)} and ${h(v)[1]} is ${BP(parseInt(h(v)[1],16),4)}. Together: ${r}.`;fx=['Write the Python call that gives the binary text of v.','bin(v)']}d=3}
+else if(m==9){const a=ri(1,15),b=ri(1,15),op=pk(['AND','OR','XOR']),res={AND:a&b,OR:a|b,XOR:a^b}[op];q=`What is ${BP(a,4)} ${op} ${BP(b,4)}? (Compare each pair of bits.)`;r=BP(res,4);wr=uq(r,[BP(a&b,4),BP(a|b,4),BP(a^b,4),BP((a+b)&15,4),BP(15-res,4)]);ex={AND:'AND gives 1 only when both bits are 1.',OR:'OR gives 1 when at least one bit is 1.',XOR:'XOR gives 1 when the two bits are different.'}[op]+` The result is ${r}.`;fx=[`Write Python for a ${op} b.`,{AND:'a & b',OR:'a | b',XOR:'a ^ b'}[op]];d=op=='XOR'?4:3}
+else if(m==10){const n=ri(1,20),sf=ri(1,3),lf=ri(0,1);code=`print(${n} ${lf?'<<':'>>'} ${sf})`;q='What does this print?';r=lf?n<<sf:n>>sf;wr=uq(r,[n*sf,n+sf,lf?n>>sf:n<<sf,r+1,r*2,r+2]);ex=lf?`Shifting left by ${sf} doubles the number ${sf} time(s): ${n} x ${2**sf} = ${r}.`:`Shifting right by ${sf} halves the number ${sf} time(s) and drops the remainder: ${r}.`;fx=[`Write Python to shift n ${lf?'left':'right'} by ${sf}.`,`n ${lf?'<<':'>>'} ${sf}`];d=lf?3:4}
+else if(m==11){const x=ri(1,40);
+if(ri(0,1)){q=`What is -${x} in 8-bit two’s complement?`;r=BP(256-x,8);wr=uq(r,[BP(x,8),BP(255-x,8),BP((256-x)^1,8),BP((257-x)&255,8)]);ex=`Write ${x} in 8 bits (${BP(x,8)}). Flip every bit (${BP(255-x,8)}). Then add 1. You get ${r}.`;fx=['Write Python for -x kept in 8 bits with & 255.','-x & 255|(-x) & 255'];d=4}
+else{const v=256-x;q=`What number is ${BP(v,8)} in 8-bit two’s complement?`;r=-x;wr=uq(r,[v,x,-(x+1),-(x-1)]);ex=`The first bit is 1, so the number is negative. Flip the bits and add 1 to get its size, ${x}. So it is -${x}.`;fx=['Write Python that subtracts 256 from v.','v - 256'];d=5}}
+else if(m==12){const cd=ri(65,90),ch=String.fromCharCode(cd),lt=x=>String.fromCharCode(x);
+if(ri(0,1)){q=`The letter ${ch} has ASCII code ${cd}. What is that code in binary?`;r=BP(cd,8);wr=uq(r,[BP(cd+1,8),BP(cd-1,8),BP(cd^1,8),BP(cd+32,8)]);ex=`${cd} = ${BP(cd,8)} in binary. Letters like ${ch} are stored as numbers in ASCII.`;fx=[`Write Python for the ASCII code of ${ch}.`,`ord("${ch}")`]}
+else{q=`${BP(cd,8)} is the ASCII code of which letter?`;r=ch;wr=uq(r,[lt(cd+1),lt(cd-1),lt(cd+2),lt(cd-2),lt(cd^1)]);ex=`${BP(cd,8)} is ${cd}, and ${cd} is the letter ${ch} in ASCII.`;fx=[`Write Python for the letter with code ${cd}.`,`chr(${cd})`]}d=3}
+else if(m==13){const v=ri(1,30);q=`What comes right after ${BP(v)} when you count up in binary?`;r=BP(v+1);wr=uq(r,[BP(v+2),BP(v-1),BP(v^1),BP(v*2)]);ex=`${v} + 1 = ${v+1}, which is ${r} in binary. A run of 1s on the right turns into 0s and the next 0 becomes 1.`;fx=['Write Python that adds 1 to n.','n + 1'];d=2}
+else if(m==14){const b7=BP(ri(1,127),7),c=b7.split('1').length-1;q=`Which parity bit makes the number of 1s even in ${b7}?`;r=String(c%2);wr=[String(1-c%2),'Both work','Neither works'];ex=`There are ${c} ones. ${c%2?'That is odd, so add a 1 to make it even.':'That is already even, so add a 0.'}`;fx=['Write Python for the count of 1s in b, modulo 2.','b.count("1") % 2'];d=3}
+else if(m==15){const pp=ri(1,8);q=`What is the value of the ${ORD[pp-1]} bit from the right when it is 1?`;r=2**(pp-1);wr=uq(r,[2*pp,2**pp,pp,pp*pp,r+1]);ex=`From the right the bits are worth 1, 2, 4, 8, 16... The ${ORD[pp-1]} bit is worth ${r}.`;fx=[`Write Python for 2 to the power of ${pp-1}.`,`2 ** ${pp-1}`];d=1}
+else if(m==16){const n=ri(2,30);code=`print(bin(${n}))`;q='What does this print?';r='0b'+BP(n);wr=uq(r,[BP(n),'0b'+BP(n+1),'0x'+n.toString(16),BP(n+1)]);ex='bin() gives binary text that starts with 0b.';fx=[`Write Python that prints bin(${n}).`,`print(bin(${n}))`];d=2}
+else if(m==17){const v=ri(5,60),b=BP(v);code=`print(int("${b}", 2))`;q='What does this print?';r=v;wr=uq(r,[v+1,v-1,v*2,b.length]);ex=`int(text, 2) reads the text as a binary number. ${b} is ${v}.`;fx=['Write Python that turns the text s from binary into a number.','int(s, 2)'];d=2}
+else{const K=ri(4,16);q=`A ${K}-bit unsigned counter holds ${2**K-1}. What happens when you add 1?`;r='It wraps around to 0';wr=[`It becomes ${2**K}`,'It becomes negative','It stays the same'];ex=`${K} bits cannot hold ${2**K}, so the extra bit is lost and the counter goes back to 0. This is called overflow.`;fx=['Write Python for x + 1 kept in 8 bits using %.','(x + 1) % 256'];d=3}
+if(!wr||wr.length<3)continue;const key=q+code;if(seen.has(key)||new Set([String(r),...wr]).size<4)continue;seen.add(key);const row=A('cs','bin',q,code,[String(r),...wr],ex,fx);row[9]=d;Q.push(row)}};
+BGEN(89);
+D('cs','bin',[
+['a bit','one binary digit, 0 or 1','Write the binary number 1 in Python.','0b1'],
+['a byte','a group of 8 bits','Write 8 zero bits as a binary number in Python.','0b00000000'],
+['a nibble','a group of 4 bits','Write 4 one-bits as a binary number in Python.','0b1111'],
+['the MSB','the leftmost bit, the one worth the most','Write the binary number 1000.','0b1000'],
+['the LSB','the rightmost bit, the one worth the least','Get the lowest bit of n.','n & 1'],
+['binary','a number system that uses only 0 and 1','Turn 5 into binary text.','bin(5)'],
+['hexadecimal','a number system with 16 digits (0 to 9 and A to F)','Turn 255 into hex text.','hex(255)'],
+['octal','a number system with 8 digits (0 to 7)','Turn 8 into octal text.','oct(8)'],
+['a kilobyte','1,024 bytes in binary computing','Write 1,024 as a power of 2.','2 ** 10'],
+['overflow','a number that is too big for the bits that hold it','Write the biggest 8-bit value.','255'],
+['a bitmask','a number used to pick or change certain bits','Keep only the lowest 4 bits of n.','n & 0b1111|n & 15']]);
+const $=id=>document.getElementById(id);
+const st={langs:new Set(['py','js']),cats:new Set(Object.keys(C)),n:10};
+const badge=(k,sz=44)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="${L[k].c}"/><text x="22" y="28" text-anchor="middle" font-size="${L[k].s.length>2?15:18}" font-weight="800" font-family="JetBrains Mono,monospace" fill="${L[k].t}">${L[k].s}</text></svg>`;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(src){const re=/(\/\/.*|#(?!include|define).*|--.*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(\d+\.?\d*)\b|\b(print|int|String|System|out|console|log|cout|typeof|new|if|else|return|def|for|in|const|let|var|function|class|public|async|await|void|import|from|while|SELECT|FROM|WHERE|INSERT|INTO|VALUES|GROUP|BY|ORDER|JOIN|ON|COUNT|SUM|LIMIT)\b/g;let o='',i=0,m;while((m=re.exec(src))){o+=esc(src.slice(i,m.index));const c=m[1]?'c':m[2]?'s':m[3]?'n':'k';o+=`<span class="${c}">${esc(m[0])}</span>`;i=re.lastIndex}return o+esc(src.slice(i))}
+function pills(box,items,set,label){box.innerHTML='';items.forEach(([k,name])=>{const b=document.createElement('button');b.className=label;b.setAttribute('aria-pressed',set.has(k));b.innerHTML=label==='tile'?badge(k)+'<span>'+name+'</span><small style="color:var(--mut);font-weight:500">'+Q.filter(q=>q[0]===k).length+' questions</small>':name;b.onclick=()=>{set.has(k)?set.delete(k):set.add(k);b.setAttribute('aria-pressed',set.has(k));avail()};box.appendChild(b)})}
+const pool=()=>Q.filter(q=>st.langs.has(q[0])&&st.cats.has(q[1]));
+function avail(){const n=pool().length;$('avail').textContent=n?n+' questions match':'No questions match yet. Pick another language or category.';$('start').disabled=!n}
+pills($('langs'),Object.entries(L).map(([k,v])=>[k,v.n]),st.langs,'tile');
+pills($('cats'),Object.entries(C),st.cats,'chip');
+$('cnt').innerHTML='';[5,10,15].forEach(n=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.setAttribute('aria-pressed',n===st.n);b.onclick=()=>{st.n=n;[...$('cnt').children].forEach(c=>c.setAttribute('aria-pressed',c===b))};$('cnt').appendChild(b)});
+avail();
+st.t=20;[[10,'10 seconds'],[20,'20 seconds'],[30,'30 seconds'],[60,'1 minute'],[0,'No timer']].forEach(([s,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.setAttribute('aria-pressed',s===st.t);b.onclick=()=>{st.t=s;[...$('tm').children].forEach(c=>c.setAttribute('aria-pressed',c===b))};$('tm').appendChild(b)});
+const show=id=>['setup','play','fix','mp','end'].forEach(s=>$(s).hidden=s!==id);
+let g,timer;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function start(){if(!enGate(t=>{show('setup');$('avail').textContent=t}))return;enSpend(ENERGY_COST);const qs=shuffle(pool()).slice(0,st.n).sort((a,b)=>dif(a)-dif(b)).map(q=>{const o=shuffle(q[4].map((t,i)=>({t,ok:i===q[5]})));return{l:q[0],c:q[1],q:q[2],code:q[3],img:q[6],ex:q[7],fx:q[8],d:dif(q),o}});g={qs,i:0,score:0,right:0,by:{},used:false,done:false,miss:[],tot:st.t,hearts:2,ans:0};gsReset();show('play');ask()}
+function ask(){const q=g.qs[g.i];g.done=false;g.left=g.tot;g.lt=0;
+$('prog').textContent=`Question ${g.i+1} of ${g.qs.length}`;$('score').textContent=g.score+' pts';
+$('fifty').disabled=g.used;$('fifty').textContent=g.used?'✂️ 50:50 used':'✂️ 50:50 · 1 left';$('hearts').textContent=heartsStr(g.hearts);$('qbadge').innerHTML=badge(q.l,36);$('qmeta').textContent=L[q.l].n+' · '+C[q.c];
+$('qmeta').textContent+=' · Level '+q.d+' of 5';$('qtext').textContent=q.q;
+const pic=$('qpic');pic.hidden=!q.img;pic.innerHTML=q.img?IMG[q.img]:'';
+const pre=$('qcode');pre.hidden=!q.code;if(q.code)pre.innerHTML=hl(q.code);
+const box=$('opts');box.innerHTML='';
+q.o.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<b>${'ABCD'[i]}</b><span></span>`;b.lastChild.textContent=o.t;b.onclick=()=>pick(i);box.appendChild(b)});
+$('fb').textContent='';$('next').hidden=true;
+clearInterval(timer);$('tbar').parentNode.hidden=!g.tot;if(g.tot){tick();timer=setInterval(()=>{g.left-=.1;tick();if(g.left<=0)pick(-1)},100)}}
+function tick(){if(g.tot&&g.left>0&&g.left<=3&&Math.ceil(g.left)!==g.lt){g.lt=Math.ceil(g.left);sfx.tick()}const p=Math.max(0,g.left/g.tot*100);const b=$('tbar');b.style.width=p+'%';b.style.background=p<30?'var(--bad)':p<60?'var(--gold)':'var(--good)'}
+function pick(i){if(g.done)return;g.done=true;clearInterval(timer);const q=g.qs[g.i];const bs=[...$('opts').children];
+bs.forEach((b,k)=>{b.disabled=true;if(q.o[k].ok)b.classList.add('ok');else if(k===i)b.classList.add('no')});
+const by=g.by[q.l]||(g.by[q.l]={r:0,t:0});by.t++;
+const ok=i>=0&&q.o[i].ok;let pts=0;
+if(ok){pts=100+(g.tot?Math.round(g.left/g.tot*100):0);g.score+=pts;g.right++;by.r++}else g.miss.push(q);const rw=onAnswer(ok,q.d,g.tot?g.left/g.tot:.5,q.l,g.tot?g.tot-g.left:99);answerSound(ok,rw);g.ans++;if(!ok){g.hearts--;$('hearts').textContent=heartsStr(g.hearts);setTimeout(sfx.heart,350);if(g.hearts<=0)g.over='hearts'}
+const h=document.createElement('strong');h.textContent=ok?`Correct! +${pts} points. `:i<0?'Time’s up. ':'Not quite. ';$('fb').replaceChildren(h,document.createTextNode(q.ex||''));rewardNote($('fb'),rw);heartNote(g.over);
+
+$('score').textContent=g.score+' pts';$('next').hidden=false;$('next').textContent=(g.i+1<g.qs.length&&!g.over)?'Next question':'See results';$('next').focus()}
+function finish(){show('end');const p=g.right/g.qs.length;let best=0;try{best=+localStorage.getItem('cqp-best')||0;if(g.score>best){localStorage.setItem('cqp-best',g.score);}}catch(e){}
+$('etitle').textContent=g.over==='hearts'?'Out of hearts':g.over==='surrender'?'You surrendered':p>=.8?'Champion run':p>=.5?'Solid game':'Good practice round';
+$('escore').textContent=g.score;$('fixbtn').hidden=!g.miss.length;
+$('esub').textContent=`${g.right} of ${g.over?g.ans:g.qs.length} correct`+(best&&g.score>best?'. New personal best!':best?`. Your best is ${best}.`:'.');
+$('ebreak').innerHTML=Object.entries(g.by).map(([k,v])=>`<div class="stat">${badge(k,32)}<span>${L[k].n}</span><span>${v.r}/${v.t}</span></div>`).join('');showPrize(onEnd(g.over?g.ans:g.qs.length,g.right,null,!!g.over))}
+let fx={i:0,t:0};
+const norm=s=>s.replace(/\s+/g,'').replace(/'/g,'"').replace(/;$/,'');
+function fixStart(){fx={i:0,t:0};show('fix');fixShow()}
+function fixShow(){const q=g.miss[fx.i];fx.t=0;$('fprog').textContent=`Fix ${fx.i+1} of ${g.miss.length}`;$('fctx').textContent=q.q;const p=$('fcode');p.hidden=!q.code;if(q.code)p.innerHTML=hl(q.code);$('fex').textContent=q.ex;$('finst').textContent=q.fx[0];$('fin').value='';$('fin').disabled=false;$('fres').textContent='';$('fnext').hidden=true;$('fcheck').hidden=false;$('freveal').hidden=false;$('fnext').textContent=fx.i+1<g.miss.length?'Next fix':'Back to results';$('fin').focus()}
+function fixDone(msg){$('fres').textContent=msg;$('fin').disabled=true;$('fcheck').hidden=true;$('freveal').hidden=true;$('fnext').hidden=false;$('fnext').focus()}
+function fixCheck(){const q=g.miss[fx.i];const f=s=>q.l==='sql'?norm(s).toLowerCase():norm(s);const v=f($('fin').value);if(!v){$('fres').textContent='Type your code in the box first.';return}
+if(q.fx[1].split('|').some(a=>f(a)===v))fixDone('Correct! You wrote it yourself. +15 XP'+fixReward());
+else{fx.t++;$('fres').textContent=fx.t>1?'Still not matching. Press Show answer to see a working version.':'Not quite. Re-read the explanation and check spelling, brackets and quotes.'}}
+$('fcheck').onclick=fixCheck;
+$('freveal').onclick=()=>fixDone('One working answer: '+g.miss[fx.i].fx[1].split('|')[0]);
+$('fnext').onclick=()=>{fx.i++;fx.i<g.miss.length?fixShow():show('end')};
+$('fexit').onclick=()=>show('end');
+$('fixbtn').onclick=fixStart;
+$('fin').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!$('fcheck').hidden){e.preventDefault();fixCheck()}};
+$('start').onclick=start;
+$('next').onclick=()=>{g.i++;(g.i<g.qs.length&&!g.over)?ask():finish()};
+$('again').onclick=start;
+$('change').onclick=()=>show('setup');
+$('fifty').onclick=()=>{if(g.used||g.done)return;g.used=true;$('fifty').disabled=true;$('fifty').textContent='✂️ 50:50 used';const q=g.qs[g.i];const bad=shuffle(q.o.map((o,i)=>i).filter(i=>!q.o[i].ok)).slice(0,2);bad.forEach(i=>{$('opts').children[i].classList.add('gone');$('opts').children[i].disabled=true})};
+/* ===== player profile, levels, prizes and sound ===== */
+const P=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('cqp-profile')||'{}')}catch(e){}return Object.assign({xp:0,coins:0,games:0,hw:0,hard:0,fixes:0,wins:0,perfect:0,en:20,enT:Date.now()},o,{medals:o.medals||{},badges:o.badges||{},langs:o.langs||{}})})();
+const save=()=>{try{localStorage.setItem('cqp-profile',JSON.stringify(P))}catch(e){}};
+const lvl=xp=>1+Math.floor(Math.sqrt(xp/40));
+const RK=[[1,'Rookie'],[3,'Coder'],[5,'Hacker'],[7,'Engineer'],[10,'Architect'],[14,'Wizard'],[20,'Legend']];
+const rank=l=>RK.filter(r=>l>=r[0]).pop()[1];
+const BD=[
+{id:'first',e:'🚀',n:'First steps',d:'Finish your first game',t:p=>p.games>=1},
+{id:'reg',e:'🎮',n:'Regular',d:'Finish 10 games',t:p=>p.games>=10},
+{id:'fire',e:'🔥',n:'On fire',d:'Get 5 answers right in a row',t:(p,s)=>s.best>=5},
+{id:'perf',e:'💎',n:'Perfectionist',d:'Get every answer right in a game of 5 or more',t:(p,s,c)=>c.pct===1&&c.total>=5},
+{id:'fast',e:'⚡',n:'Lightning',d:'Answer a level 3+ question right in under 3 seconds',t:(p,s)=>s.fast},
+{id:'poly',e:'🌍',n:'Polyglot',d:'Play 3 different languages',t:p=>Object.keys(p.langs).length>=3},
+{id:'maker',e:'🤖',n:'Maker',d:'Get 10 Arduino or ESP32 answers right',t:p=>p.hw>=10},
+{id:'brain',e:'🧠',n:'Brainiac',d:'Get 10 level 5 questions right',t:p=>p.hard>=10},
+{id:'fixer',e:'🔧',n:'Fixer',d:'Fix 5 mistakes by typing the code',t:p=>p.fixes>=5},
+{id:'champ',e:'🏆',n:'Room champion',d:'Win a multiplayer game',t:p=>p.wins>=1},
+{id:'l5',e:'⭐',n:'Level 5',d:'Reach level 5',t:p=>lvl(p.xp)>=5},
+{id:'l10',e:'👑',n:'Level 10',d:'Reach level 10',t:p=>lvl(p.xp)>=10}];
+let GS;const gsReset=()=>{GS={xp:0,coins:0,streak:0,best:0,right:0,fast:false,hard:0,hw:0,langs:{}}};gsReset();
+function onAnswer(ok,d,frac,l,secs){GS.langs[l]=1;if(!ok){GS.streak=0;return{xp:0,coins:0,msg:''}}
+GS.right++;GS.streak++;GS.best=Math.max(GS.best,GS.streak);
+let xp=5+5*d+Math.round(Math.max(0,Math.min(1,frac))*10),coins=10,msg='';
+if(GS.streak==3){coins+=10;msg='🔥 Streak x3! +10 bonus coins'}else if(GS.streak==5){coins+=25;msg='🔥 Streak x5! +25 bonus coins'}else if(GS.streak==10){coins+=60;msg='🔥 Streak x10! +60 bonus coins'}
+if(d>=5)GS.hard++;if(l==='ard'||l==='esp')GS.hw++;if(d>=3&&secs<3)GS.fast=true;
+GS.xp+=xp;GS.coins+=coins;return{xp,coins,msg}}
+function chk(s,c){const nb=[];BD.forEach(b=>{if(!P.badges[b.id]&&b.t(P,s,c)){P.badges[b.id]=1;P.coins+=25;nb.push(b)}});return nb}
+function onEnd(total,right,m,early){const pct=total?right/total:0;let medal=null;
+/* In a room only the round's winner gets a medal: gold, or diamond if the winner also
+   had a perfect game. Everyone else gets their placing, never a winner's card. */
+if(m){if(m.players>1&&m.rank===0)medal=(pct===1&&total>=5)?'diamond':'gold'}
+else medal=pct===1&&total>=5?'diamond':pct>=.9?'gold':pct>=.7?'silver':pct>=.5?'bronze':null;
+if(early)medal=null;const bonus=medal?{bronze:20,silver:50,gold:100,diamond:200}[medal]:0,doneXp=early?0:20+(medal?{bronze:10,silver:25,gold:50,diamond:100}[medal]:0);
+const lvB=lvl(P.xp);P.xp+=GS.xp+doneXp;P.coins+=GS.coins+bonus;P.games++;if(medal)P.medals[medal]=(P.medals[medal]||0)+1;
+if(pct===1&&total>=5&&!early)P.perfect++;Object.keys(GS.langs).forEach(k=>P.langs[k]=1);P.hw+=GS.hw;P.hard+=GS.hard;
+if(m&&m.rank===0&&m.players>1&&!early)P.wins++;
+const nb=chk(GS,{pct:early?0:pct,total,mp:m}),lvA=lvl(P.xp);save();renderProf();
+return{medal,xp:GS.xp+doneXp,coins:GS.coins+bonus+nb.length*25,lvB,lvA,nb,early:!!early,room:!!m,place:m&&typeof m.rank==='number'?m.rank+1:0,players:m?m.players:1}}
+function fixReward(){P.xp+=15;P.coins+=5;P.fixes++;sfx.coin();const nb=chk({best:0},{pct:0,total:0});save();renderProf();if(nb.length)setTimeout(sfx.level,350);return nb.map(b=>' New badge: '+b.e+' '+b.n+'!').join('')}
+function rewardNote(box,rw){if(!rw||!rw.xp)return;const x=document.createElement('span');x.className='rw';x.textContent='+'+rw.xp+' XP · +'+rw.coins+' coins'+(rw.msg?' · '+rw.msg:'');box.appendChild(x)}
+function answerSound(ok,rw){setTimeout(()=>{if(ok){sfx.ok();setTimeout(sfx.coin,280);if(rw.msg)setTimeout(sfx.streak,560)}else sfx.bad()},60)}
+function confetti(el){if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;const w=document.createElement('div');w.className='conf';w.setAttribute('aria-hidden','true');const cl=['#ffc933','#9a86ff','#35d08a','#ff6b81','#5b3df5'];for(let i=0;i<30;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cl[i%5];p.style.animationDelay=Math.random()*.7+'s';w.appendChild(p)}el.appendChild(w);setTimeout(()=>w.remove(),3500)}
+function showPrize(s,id){const el=$(id||'prize');const place=s.place>1?(s.place===2?'2nd':s.place===3?'3rd':s.place+'th'):'';
+const M={bronze:['🥉','Bronze medal'],silver:['🥈','Silver medal'],gold:['🥇','Gold medal'],diamond:['💎','Diamond medal. A perfect game!']}[s.medal]||['🎯',place?'You finished '+place+' of '+s.players+'.':(s.early?'Game ended early. Finish a game to win a medal.':'No medal this time. Keep practising!')];
+const a=40*(s.lvA-1)**2,b=40*s.lvA**2,pc=Math.round((P.xp-a)/(b-a)*100);
+el.innerHTML='<div class="medal">'+M[0]+'</div><h2 style="margin:.2em 0">'+M[1]+'</h2><div class="rwrow"><b>+'+s.xp+' XP</b><b>+'+s.coins+' 🪙</b></div><div class="xpbar"><i style="width:'+pc+'%"></i></div><p style="margin:.4em 0">Level '+s.lvA+' · '+rank(s.lvA)+'</p>'+(s.lvA>s.lvB?'<p class="lvup">🎉 Level up! You reached level '+s.lvA+'</p>':'')+s.nb.map(x=>'<p class="newb">'+x.e+' New badge: <b>'+x.n+'</b>. '+x.d+'. +25 🪙</p>').join('');
+el.style.borderColor=(s.room&&!s.medal)?'var(--ln)':'var(--gold)';el.hidden=false;if(s.medal||!s.room)confetti(el);sfx[s.medal?'prize':'coin']();if(s.lvA>s.lvB||s.nb.length)setTimeout(sfx.level,1600)}
+function renderProf(){const l=lvl(P.xp),a=40*(l-1)**2,b=40*l*l,pc=Math.round((P.xp-a)/(b-a)*100),m=P.medals;
+$('prof').innerHTML='<div class="av" aria-hidden="true">'+l+'</div><div style="flex:1;min-width:170px"><b>Level '+l+' · '+rank(l)+'</b><div class="xpbar"><i style="width:'+pc+'%"></i></div><small style="color:var(--mut)">'+(P.xp-a)+' / '+(b-a)+' XP to level '+(l+1)+'</small></div><div style="text-align:right"><b>🪙 '+P.coins+'</b><br><b>⚡ <span id="enval"></span></b><br><small style="color:var(--mut)"><span id="entimer"></span> · '+P.games+' games</small></div>';
+$('shelf').innerHTML='<p style="margin:.4em 0;font-size:1.1rem">🥉 '+(m.bronze|0)+' &nbsp; 🥈 '+(m.silver|0)+' &nbsp; 🥇 '+(m.gold|0)+' &nbsp; 💎 '+(m.diamond|0)+'</p><div class="badges">'+BD.map(x=>'<div class="bdg'+(P.badges[x.id]?'':' off')+'"><b>'+x.e+' '+x.n+'</b>'+x.d+'</div>').join('')+'</div>';renderEnergy()}
+/* energy: 20 max, every game costs 2, +2 every 30 minutes */
+const ENERGY_MAX=20,ENERGY_COST=2,ENERGY_EVERY=30*60000,ENERGY_GAIN=2;
+function enTick(){const now=Date.now();if(P.en>=ENERGY_MAX){P.en=ENERGY_MAX;P.enT=now;return}const n=Math.floor((now-P.enT)/ENERGY_EVERY);if(n>0){P.en=Math.min(ENERGY_MAX,P.en+n*ENERGY_GAIN);P.enT=P.en>=ENERGY_MAX?now:P.enT+n*ENERGY_EVERY;save()}}
+function enSpend(n){enTick();if(P.en<n)return false;if(P.en>=ENERGY_MAX)P.enT=Date.now();P.en-=n;save();renderEnergy();return true}
+const enMs=()=>Math.max(0,ENERGY_EVERY-(Date.now()-P.enT));
+function fmtMs(ms){const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function enGate(cb){enTick();if(P.en>=ENERGY_COST)return true;cb('Not enough energy ('+ENERGY_COST+' needed). Next +'+ENERGY_GAIN+' ⚡ in '+fmtMs(enMs())+'.');return false}
+function renderEnergy(){const a=$('enval'),b=$('entimer');if(a)a.textContent=P.en+' / '+ENERGY_MAX;if(b)b.textContent=P.en>=ENERGY_MAX?'Energy full':'+'+ENERGY_GAIN+' in '+fmtMs(enMs())}
+renderProf();enTick();renderEnergy();setInterval(()=>{enTick();renderEnergy()},1000);
+/* sound: everything is made with the browser (no audio files) */
+const AU={ctx:null,mt:0,st:0,nx:0,mode:(()=>{try{return localStorage.getItem('cqp-snd')||'all'}catch(e){return'all'}})()};
+function auInit(){if(AU.ctx)return AU.ctx;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=AU.ctx=new C();AU.fx=c.createGain();AU.mu=c.createGain();AU.fx.connect(c.destination);AU.mu.connect(c.destination);auApply();return c}
+function auApply(){if(!AU.ctx)return;AU.fx.gain.value=AU.mode==='off'?0:.9;AU.mu.gain.value=AU.mode==='all'?.18:0}
+function tn(f,t,d,type,v,bus){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.3,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(bus||AU.fx);o.start(t);o.stop(t+d+.05)}
+const play=fn=>(...a)=>{if(AU.mode==='off')return;const c=auInit();if(!c)return;if(c.state==='suspended')c.resume();fn(c.currentTime+.01,...a)};
+const sfx={
+click:play(t=>{tn(520,t,.05,'square',.1);tn(780,t+.025,.05,'square',.07)}),
+ok:play(t=>{tn(659,t,.12,'triangle',.3);tn(880,t+.1,.22,'triangle',.3)}),
+bad:play(t=>{tn(210,t,.2,'sawtooth',.2);tn(150,t+.13,.3,'sawtooth',.18)}),
+tick:play(t=>tn(1000,t,.04,'square',.08)),
+coin:play(t=>{tn(988,t,.08,'square',.14);tn(1319,t+.07,.3,'square',.14)}),
+streak:play(t=>{[523,659,784].forEach((f,i)=>tn(f,t+i*.07,.15,'triangle',.28))}),
+prize:play(t=>{[523,659,784,1047].forEach((f,i)=>tn(f,t+i*.14,.3,'triangle',.3));tn(1047,t+.58,.9,'triangle',.3);tn(1319,t+.58,.9,'sine',.16);[0,1,2].forEach(i=>tn(1568+i*220,t+.95+i*.1,.14,'square',.07))}),
+level:play(t=>{[523,659,784,988,1175,1319].forEach((f,i)=>tn(f,t+i*.09,.22,'square',.12));tn(1047,t+.7,.8,'triangle',.25)})};
+const CH=[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]];
+function musTick(){const c=AU.ctx;if(!c||AU.mode!=='all'||c.state!=='running')return;if(AU.nx<c.currentTime)AU.nx=c.currentTime+.05;
+while(AU.nx<c.currentTime+.4){const s=AU.st%32,ch=CH[(s>>3)&3],k=s&7,t=AU.nx;
+tn(ch[[0,1,2,1,2,1,2,1][k]]*2,t,.2,'triangle',.5,AU.mu);if(k==0||k==4)tn(ch[0]/2,t,.45,'sine',.9,AU.mu);if(k==2||k==6)tn(ch[2]*4,t,.1,'sine',.18,AU.mu);AU.st++;AU.nx+=.24}}
+function musStart(){if(AU.mt||!AU.ctx)return;AU.nx=AU.ctx.currentTime+.1;AU.mt=setInterval(musTick,120)}
+function musStop(){clearInterval(AU.mt);AU.mt=0}
+function auGo(){const c=auInit();if(!c)return;if(c.state==='suspended')c.resume();if(AU.mode==='all')musStart()}
+const SM=['all','fx','off'],SL={all:'🔊 Music on',fx:'🔔 Effects only',off:'🔇 Muted'};
+const sndLabel=()=>{$('snd').textContent=SL[AU.mode]};sndLabel();
+$('snd').onclick=()=>{AU.mode=SM[(SM.indexOf(AU.mode)+1)%3];try{localStorage.setItem('cqp-snd',AU.mode)}catch(e){}auGo();auApply();if(AU.mode==='all')musStart();else musStop();sndLabel()};
+document.addEventListener('click',e=>{auGo();const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&b.id!=='snd')sfx.click()});
+document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend();else if(AU.mode!=='off')AU.ctx.resume()});
+/* ===== hearts, surrender, 50:50 and chat helpers ===== */
+const heartsStr=n=>'❤️'.repeat(Math.max(0,n))+'🖤'.repeat(Math.max(0,2-n));
+function heartNote(o){if(o!=='hearts')return;const x=document.createElement('span');x.className='rw';x.textContent='💔 No hearts left. Game over.';$('fb').appendChild(x)}
+function twoStep(btn,label,fn){let t=0;btn.onclick=()=>{if(btn.classList.contains('sure')){clearTimeout(t);btn.classList.remove('sure');btn.textContent=label;fn();return}btn.classList.add('sure');btn.textContent='Sure? Tap again';t=setTimeout(()=>{btn.classList.remove('sure');btn.textContent=label},3000)}}
+Object.assign(sfx,{heart:play(t=>{tn(330,t,.15,'sawtooth',.2);tn(247,t+.12,.3,'sawtooth',.2)}),msg:play(t=>{tn(880,t,.07,'sine',.15);tn(1175,t+.06,.1,'sine',.12)})});
+twoStep($('surr'),'🏳️ Surrender',()=>{if(!g)return;clearInterval(timer);g.over='surrender';finish()});
+twoStep($('msurr'),'🏳️ Surrender',()=>{if(!mp||mp.out)return;mp.out='surrender';mp.ans=true;syncSelf();[...$('mopts').children].forEach(b=>b.disabled=true);$('mfifty').disabled=true;$('msurr').disabled=true;$('mfb').textContent='You surrendered. You can still watch and chat.'});
+$('mfifty').onclick=()=>{if(!mp||mp.used50||mp.ans||!mp.o||mp.out)return;mp.used50=true;$('mfifty').disabled=true;$('mfifty').textContent='✂️ 50:50 used';shuffle(mp.o.map((o,i)=>i).filter(i=>!mp.o[i].ok)).slice(0,2).forEach(i=>{const b=$('mopts').children[i];b.classList.add('gone');b.disabled=true})};
+function chatAdd(nm,t,kind){const l=$('chlog');const p=document.createElement('p');if(kind==='sys'){p.className='sys';p.textContent=t}else{const b=document.createElement('b');b.textContent=nm+': ';p.append(b,document.createTextNode(t))}l.appendChild(p);while(l.children.length>60)l.removeChild(l.firstChild);l.scrollTop=l.scrollHeight}
+function chatSend(t){if(!mp||!sb)return;t=String(t||'').trim().slice(0,120);if(!t)return;const now=Date.now();if(now-(mp.lastChat||0)<700)return;mp.lastChat=now;chatAdd(mp.nm+' (you)',t);(mp.pend=mp.pend||[]).push(t);sb.from('messages').insert({room_code:mp.code,nm:mp.nm,body:t}).then(({error})=>{if(!error)return;__plog('chat insert',error.message);if(mp){const i=mp.pend.indexOf(t);if(i>=0)mp.pend.splice(i,1)}})}
+$('chsend').onclick=()=>{chatSend($('chin').value);$('chin').value=''};
+$('chin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('chsend').onclick()}};
+document.querySelectorAll('#chq button').forEach(b=>{b.onclick=()=>chatSend(b.dataset.m)});
+/* multiplayer rooms: plain HTTPS polling on Supabase's REST API.
+   No websockets, no realtime channels: every read and write below is an ordinary fetch. */
+const SUPABASE_URL='https://ziveizhewrlhambfqfkj.supabase.co';
+const SUPABASE_KEY='sb_publishable_bwLuo2SDI-9WeMOBjY_ZAg_4jslnF7I';
+const MP_TTL=60000,MP_TICK=400,MP_POLL_IDLE=2000,MP_POLL_LIVE=1000;
+let sb=null,mp=null;
+const uid=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():('u'+Math.random().toString(36).slice(2)+Date.now().toString(36));
+const cleanNm=s=>String(s).replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,14);
+const myName=()=>{const v=cleanNm($('nick').value.trim())||'Player '+(100+Math.floor(Math.random()*900));try{localStorage.setItem('cqp-nick',v)}catch(e){}return v};
+try{$('nick').value=localStorage.getItem('cqp-nick')||''}catch(e){}
+const note=t=>{$('mpmsg').textContent=t};
+const __plog=(...a)=>{try{console.warn('[room]',...a)}catch(e){}};
+(async()=>{try{
+ if(!window.supabase||!window.supabase.createClient)throw new Error('Supabase client library did not load');
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ ['hostbtn','quick','joinbtn'].forEach(i=>$(i).disabled=false);note('Multiplayer connected. Create a room or join with a code.');
+ }catch(e){console.error(e);['hostbtn','quick','joinbtn'].forEach(i=>$(i).disabled=true);note('Could not connect to Supabase. Check your setup and reload the page.')}})();
+/* ---- transport: everyone writes only their own player row and reads the room back ---- */
+function mpPayload(){return{room_code:mp.code,uid:mp.uid,name:mp.nm,role:mp.role,score:mp.sc|0,answer:typeof mp.ansAt==='number'?mp.ansAt:-1,hearts:typeof mp.hearts==='number'?mp.hearts:2,spectator:!!(mp.spec||mp.out),ready:!!mp.ready,out_reason:mp.out||null,last_seen:new Date().toISOString()}}
+function syncSelf(){if(!mp||!sb)return;sb.from('players').upsert(mpPayload(),{onConflict:'room_code,uid'}).then(({error})=>{if(error)__plog('player upsert',error.message)})}
+/* 42P01 = no such table, 42703 = no such column, 42501 = blocked by RLS */
+function mpSetup(e){if(!mp||mp.setupWarned||!e)return;const c=e.code||'';if(c!=='42P01'&&c!=='42703'&&c!=='42501'&&!/relation .* does not exist|column .* does not exist|permission denied/i.test(e.message||''))return;mp.setupWarned=1;chatAdd('','The room tables are not set up yet. Run the SQL file in Supabase, then reload this page.','sys')}
+function mpWriteState(){if(!mp||!mp.host||!mp.g||!sb)return;sb.from('rooms').update({state:mp.g,updated_at:new Date().toISOString()}).eq('room_code',mp.code).then(({error})=>{if(error){__plog('state write',error.message);if(mp&&!mp.warnedState){mp.warnedState=1;chatAdd('','Could not save the game state. Run the SQL file in Supabase, then reload this page.','sys')}}})}
+/* Chat rows come back newest-last; the seen set keeps a short overlap window from rendering twice. */
+function chatIngest(rows){if(!mp)return;mp.chatSeen=mp.chatSeen||new Set();mp.pend=mp.pend||[];rows.forEach(m=>{const t=Date.parse(m.created_at);if(t&&t+1>(mp.chatTs||0))mp.chatTs=t+1;const key=m.created_at+'|'+m.nm+'|'+m.body;if(mp.chatSeen.has(key))return;mp.chatSeen.add(key);const body=String(m.body==null?'':m.body).slice(0,120);if(m.nm===mp.nm){const i=mp.pend.indexOf(body);if(i>=0){mp.pend.splice(i,1);return}}chatAdd(cleanNm(m.nm||'Player'),body);sfx.msg()});if(mp.chatSeen.size>400)mp.chatSeen=new Set(Array.from(mp.chatSeen).slice(-200))}
+/* One poll = upsert my row + read every row in the room + read new chat (+ read the state row as a guest). */
+async function pollOnce(){if(!mp||!sb||mp.busy)return;const code=mp.code;mp.busy=true;
+ const since=new Date((mp.chatTs||Date.now())-3000).toISOString();
+ const jobs=[sb.from('players').upsert(mpPayload(),{onConflict:'room_code,uid'}),sb.from('players').select('uid,name,role,score,answer,hearts,spectator,ready,out_reason,last_seen').eq('room_code',code),sb.from('messages').select('nm,body,created_at').eq('room_code',code).gt('created_at',since).order('created_at',{ascending:true}).limit(100)];
+ if(!mp.host)jobs.push(sb.from('rooms').select('state').eq('room_code',code).maybeSingle());
+ try{const [ur,sr,cr,rr]=await Promise.all(jobs);if(!mp||mp.code!==code)return;
+  if(ur&&ur.error){__plog('player upsert',ur.error.message);mpSetup(ur.error)}
+  if(sr&&sr.error){__plog('players read',sr.error.message);mpSetup(sr.error)}
+  if(sr&&!sr.error&&sr.data){mp.rows=sr.data;mp.lastOk=Date.now()}
+  if(rr){if(rr.error)__plog('state read',rr.error.message);else if(rr.data){mp.stAt=Date.now();const s=rr.data.state;if(s&&Array.isArray(s.ids)&&(!mp.st||(s.v||0)>=(mp.st.v||0)))mp.st=s}}
+  else mp.stAt=Date.now();
+  if(cr&&cr.error)__plog('chat read',cr.error.message);else if(cr&&cr.data&&cr.data.length)chatIngest(cr.data);
+  mpRender();
+ }catch(e){__plog('poll failed',e&&e.message)}
+ finally{if(mp&&mp.code===code)mp.busy=false}}
+const mkCode=()=>Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+async function mpEnter(code,host,cfg){
+ const nm=myName();
+ mp={code,host,cfg,uid:uid(),nm,role:host?'host':'p',sc:0,seen:-1,ansAt:-1,rev:-1,q0:undefined,spec:!host,out:null,ready:false,hearts:2,used50:false,enPaid:false,mine:false,ans:false,got:false,t:Date.now(),rows:[],st:null,stAt:0,lastOk:0,nextPoll:0,busy:false,sweepAt:0,lastTick:Date.now(),chatTs:Date.now()-3000,chatSeen:new Set(),pend:[],lastChat:0};
+ if(host)mp.g={ph:'lobby',qi:0,ids:cfg.ids,tl:cfg.t,v:1,rnd:1};
+ gsReset();show('mp');$('mphead').textContent=host?'You are the host':'In a room';
+ $('chlog').replaceChildren();$('mpchat').hidden=false;
+ if(host)mpWriteState();
+ syncSelf();
+ mp.lp=startTicker(mpLoop,MP_TICK);
+ pollOnce();
+ mpRender();}
+/* The host is the only writer of the shared game state. Every write bumps the version,
+   and a guest keeps whichever version is newest, exactly as before. */
+function setG(g){if(!mp)return;g={...g,v:((mp.g&&mp.g.v)||0)+1};mp.g=g;mp.st=g;mp.stAt=Date.now();mpWriteState()}
+/* Everything that belongs to one round, cleared when the next round starts. */
+function mpRoundReset(rnd){mp.rnd=rnd;mp.sc=0;mp.hearts=2;mp.used50=false;mp.out=null;mp.spec=false;mp.ready=false;mp.ansAt=-1;mp.ans=false;mp.mine=false;mp.seen=-1;mp.rev=-1;mp.paid=0;mp.enPaid=false;mp.pts=0;mp.sel=-1;mp.warnUntil=0;$('mprize').hidden=true;$('mprize').replaceChildren();gsReset();syncSelf()}
+/* End of a round: the host can start the next one straight away, everyone else can
+   ask for it. A guest's ready flag doubles as that request; a new round clears it. */
+function mpAgainUI(pl){const b=$('mpagain'),n=$('mpagainnote'),gu=pl.filter(p=>p.role!=='host'),want=gu.filter(p=>p.rd).length;b.hidden=false;b.disabled=false;
+ if(mp.host){b.textContent='🔁 Play again';n.textContent=gu.length?(want===gu.length?'Everyone wants another round. Tap to start it.':want?want+' of '+gu.length+' want another round. Tap to start it.':'Same settings, new questions, scores back to 0.'):'Same settings, new questions, scores back to 0.'}
+ else{b.textContent=mp.ready?'✅ You are in for the next round':'🔁 Play again';n.textContent=mp.ready?'Waiting for the host to start the next round…':'Tap to tell the host you want another round.'}}
+/* The room's player rows are the player list. Rows not refreshed within MP_TTL are ignored. */
+function rmPeers(){if(!mp)return[];const now=Date.now(),out=[];(mp.rows||[]).forEach(r=>{const seen=r.last_seen?Date.parse(r.last_seen):0;if(!seen||now-seen>MP_TTL)return;out.push({_uid:r.uid,nm:r.name,role:r.role,sc:r.score|0,a:typeof r.answer==='number'?r.answer:-1,h:typeof r.hearts==='number'?r.hearts:2,sp:!!r.spectator,out:r.out_reason||null,rd:!!r.ready,isMe:r.uid===mp.uid})});return out}
+function startTicker(fn,ms){try{if(window.Worker&&window.URL&&URL.createObjectURL){const w=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},'+ms+')'],{type:'text/javascript'})));w.onmessage=()=>fn();return{stop:()=>w.terminate()}}}catch(e){}const id=setInterval(fn,ms);return{stop:()=>clearInterval(id)}}
+function stopTicker(t){if(t&&t.stop)t.stop();else clearInterval(t)}
+async function updateRoomListing(status){if(!mp||!mp.host)return;const {error}=await sb.from('rooms').update({status,updated_at:new Date().toISOString()}).eq('room_code',mp.code);if(error)console.warn('Room listing update failed',error)}
+/* Some browsers refuse blob workers or stall them in the background. If the ticker above
+   has not run for a while, this plain timer takes over so the room keeps polling. */
+setInterval(()=>{if(mp&&Date.now()-(mp.lastTick||0)>700)mpLoop()},250);
+function mpLoop(){if(!mp)return;mp.lastTick=Date.now();const now=Date.now(),ps=rmPeers(),hp=ps.find(p=>p.role==='host'),blind=now-(mp.lastOk||mp.t)>12000;
+ // The host's own player row is the liveness signal now: it is refreshed every 2s while the
+ // host is in the room, and it goes stale on its own within MP_TTL once the host leaves. The
+ // room row cannot stand in for it any more, because nothing in this file deletes rows.
+ if(hp)mp.lastHostSeen=now;
+ // A guest only gives up when its own polls are getting through and the host has been
+ // missing for a long time, so a blip on the guest's own network never kicks it out.
+ if(!mp.host&&!blind&&!hp&&now-(mp.lastHostSeen||mp.t)>40000){mpLeave(mp.got?'The host appears to have left the room.':'No host found in this room.');return}
+ // 2s while idle, 1s while a question is on screen (asked and revealed), so the next
+ // question never arrives late.
+ if(now>=mp.nextPoll){mp.nextPoll=now+((mp.ph==='q'||mp.ph==='rev')?MP_POLL_LIVE:MP_POLL_IDLE);pollOnce()}
+ if(mp.host)hostTick();
+ mpRender()}
+function hostTick(){const g=mp.g;if(!g)return;const ps=rmPeers();
+ if(g.ph==='q'){const pl=ps.filter(p=>typeof p.nm==='string'&&!p.sp);if(!pl.length&&ps.some(p=>typeof p.nm==='string')){setG({...g,ph:'end'});updateRoomListing('closed');return}const done=pl.length&&pl.every(p=>p.a===g.qi);const late=g.tl&&Date.now()-mp.qt>(g.tl+2)*1000;if(done||late){mp.rt=Date.now();setG({...g,ph:'rev'});updateRoomListing('play')}}
+ else if(g.ph==='rev'&&Date.now()-mp.rt>5500){if(g.qi+1<g.ids.length){mp.qt=Date.now();setG({...g,ph:'q',qi:g.qi+1})}else{setG({...g,ph:'end'});updateRoomListing('closed')}}}
+function bd(box,pl,g,ans){box.replaceChildren(...pl.map((p,i)=>{const d=document.createElement('div');d.className='stat';const a=document.createElement('span');a.textContent=(i+1)+'.';const n=document.createElement('span');n.style.flex='1';n.textContent=String(p.nm).slice(0,14)+(p.isMe?' (you)':'')+(p.role==='host'?' ★':'')+(g.ph==='lobby'&&p.role!=='host'&&p.rd?' ✅ ready':'')+(ans&&p.a===g.qi?' ✓':'')+(p.sp?(p.out?' (out)':' (watching)'):'')+((g.ph==='q'||g.ph==='rev')&&typeof p.h==='number'?' '+heartsStr(p.h):'');const s=document.createElement('span');s.textContent=(p.sc|0)+' pts';d.append(a,n,s);return d}))}
+function mpRender(){if(!mp)return;const ps=rmPeers();
+ // The host renders from its own local game state; guests render the state row they polled.
+ // Newer version wins, same rule as before.
+ let g=mp.host?mp.g:(mp.st||null);if(!mp.host&&mp.st&&g&&(mp.st.v||0)>(g.v||0))g=mp.st;
+ if(!g||!Array.isArray(g.ids)){if(mp.host){$('mplobby').hidden=false;$('mpcode').textContent=mp.code.toUpperCase();$('mpwait').textContent='Waiting for the room…';$('mpstart').hidden=false;}return;}
+ // A new round number means the host started another round: wipe this player's round state.
+ if(typeof g.rnd==='number'){if(mp.rnd===undefined)mp.rnd=g.rnd;else if(mp.rnd!==g.rnd)mpRoundReset(g.rnd)}
+ mp.got=true;mp.ph=g.ph;
+ const pl=ps.filter(p=>typeof p.nm==='string').sort((a,b)=>(b.sc|0)-(a.sc|0));
+ mp.seenN=mp.seenN||new Set();pl.forEach(p=>{if(!p.isMe&&!mp.seenN.has(p.nm)){mp.seenN.add(p.nm);chatAdd('',p.nm+' is in the room','sys')}});
+ if(mp.q0===undefined){mp.q0=g.ph==='lobby'?-1:g.qi;mp.spec=!mp.host&&(g.ph==='q'||g.ph==='rev');syncSelf()}
+ const lob=g.ph==='lobby',inG=g.ph==='q'||g.ph==='rev',end=g.ph==='end';
+ if(lob&&(mp.sc||mp.seen>=0)){mp.paid=0;gsReset();$('mprize').hidden=true;mp.hearts=2;mp.used50=false;mp.out=false;mp.enPaid=false;mp.ready=false;mp.sc=0;mp.seen=-1;mp.rev=-1;mp.q0=-1;mp.spec=false;mp.ansAt=-1;mp.out=null;syncSelf()}
+ if(g.ph==='q'&&g.qi!==mp.seen)mpAsk(g);
+ if(g.ph==='rev'&&mp.seen===g.qi&&mp.rev!==g.qi)mpReveal(g);
+ $('mplobby').hidden=!lob;$('mpgame').hidden=!(inG&&mp.seen>=0);$('mpbwrap').hidden=!(inG||end);$('mpend').hidden=!end;$('mpnote').hidden=!(inG&&mp.seen<0);
+ if(lob){$('mpcode').textContent=mp.code.toUpperCase();bd($('mplist'),pl,g,0);$('mpstart').hidden=!mp.host;$('mpready').hidden=mp.host;{const gu=pl.filter(p=>!p.isMe&&p.role!=='host'),nr=gu.filter(p=>p.rd).length,warn=mp.warnUntil&&Date.now()<mp.warnUntil&&nr<gu.length;if(mp.host){$('mpstart').textContent=gu.length?'Start game ('+nr+'/'+gu.length+' ready)':'Start game';$('mpwait').textContent=warn?'⚠️ Not everyone is ready. Tap Start again to start anyway.':gu.length?(nr===gu.length?'Everyone is ready!':nr+' of '+gu.length+' players ready.'):'Share the code, or start alone.'}else{$('mpready').textContent=mp.ready?'✅ Ready! (tap to cancel)':'I’m ready ✅';$('mpwait').textContent=mp.ready?'Waiting for the host to start…':'Tap “I’m ready” when you are.'}}}
+ if(inG||end)bd($('mpboard'),pl,g,g.ph==='q');if(inG)$('mpscore').textContent=mp.sc+' pts';
+ if(end){$('mpetitle').textContent=pl[0]?String(pl[0].nm).slice(0,14)+' wins!':'Game over';mpAgainUI(pl);if(!mp.paid){mp.paid=1;if(mp.enPaid){const ri=pl.findIndex(p=>p.isMe);showPrize(onEnd(g.ids.length,GS.right,{rank:ri<0?null:ri,players:pl.length},!!mp.out),'mprize')}}}}
+function mpAsk(g){const r=Q[g.ids[g.qi]];if(!r)return;mp.seen=g.qi;mp.cur=r;mp.rev=-1;mp.tl=g.tl;mp.t0=Date.now();mp.sel=-1;mp.pts=0;
+ if(mp.spec&&g.qi>mp.q0){mp.spec=false;syncSelf()}if(!mp.enPaid&&!mp.spec&&!mp.out){if(enSpend(ENERGY_COST))mp.enPaid=true;else{mp.out='energy';syncSelf()}}const spec=mp.spec||!!mp.out;mp.ans=spec;mp.mine=false;mp.o=shuffle(r[4].map((t,i)=>({t,ok:i===r[5]})));
+ $('mpprog').textContent=`Question ${g.qi+1} of ${g.ids.length}`;$('mqbadge').innerHTML=badge(r[0],36);$('mqmeta').textContent=L[r[0]].n+' · '+C[r[1]];$('mqmeta').textContent+=' · Level '+dif(r)+' of 5';$('mqtext').textContent=r[2];
+ const pic=$('mqpic');pic.hidden=!r[6];pic.innerHTML=r[6]?IMG[r[6]]:'';const pre=$('mqcode');pre.hidden=!r[3];if(r[3])pre.innerHTML=hl(r[3]);const box=$('mopts');box.innerHTML='';
+ mp.o.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<b>${'ABCD'[i]}</b><span></span>`;b.lastChild.textContent=o.t;b.disabled=spec;b.onclick=()=>mpPick(i);box.appendChild(b)});
+ $('mfb').textContent=spec?(mp.out==='energy'?'Not enough energy to play this game. You are watching.':mp.out?'You are out of this game. You can still watch and chat.':'You joined during a question. You will play from the next one.'):'';$('mfifty').disabled=spec||mp.used50;$('mfifty').textContent=mp.used50?'✂️ 50:50 used':'✂️ 50:50 · 1 left';$('mhearts').textContent=heartsStr(mp.hearts);$('msurr').className='giveup';$('msurr').textContent='🏳️ Surrender';$('msurr').disabled=!!mp.out;clearInterval(mp.tm);$('mpbar').parentNode.hidden=!g.tl;if(g.tl){mpTick();mp.tm=setInterval(mpTick,100)}mp.ansAt=-1;mp.ready=false;syncSelf()}
+function mpTick(){if(!mp||!mp.tl)return;const left=Math.max(0,mp.tl-(Date.now()-mp.t0)/1000),p=left/mp.tl*100,b=$('mpbar');b.style.width=p+'%';b.style.background=p<30?'var(--bad)':p<60?'var(--gold)':'var(--good)';if(left<=0&&!mp.ans)mpPick(-1)}
+function mpPick(i){if(!mp||mp.ans||!mp.cur)return;mp.ans=true;mp.sel=i;const ok=i>=0&&mp.o[i].ok;const left=mp.tl?Math.max(0,mp.tl-(Date.now()-mp.t0)/1000):0;mp.pts=ok?100+(mp.tl?Math.round(left/mp.tl*100):0):0;mp.sc+=mp.pts;onAnswer(ok,dif(mp.cur),mp.tl?left/mp.tl:.5,mp.cur[0],mp.tl?mp.tl-left:99);mp.mine=true;if(!ok){mp.hearts=Math.max(0,mp.hearts-1);$('mhearts').textContent=heartsStr(mp.hearts);if(mp.hearts<=0){mp.out='hearts';$('msurr').disabled=true}}
+ [...$('mopts').children].forEach((b,k)=>{b.disabled=true;if(k===i)b.style.outline='3px solid var(--ac)'});$('mfb').textContent=i<0?'Time’s up! Waiting for the others…':'Answer locked. Waiting for the others…';mp.ansAt=mp.seen;syncSelf()}
+function mpReveal(g){mp.rev=g.qi;clearInterval(mp.tm);if(!mp.ans)mpPick(-1);if(mp.mine)(mp.pts?sfx.ok():sfx.bad());[...$('mopts').children].forEach((b,k)=>{b.disabled=true;b.style.outline='';if(mp.o[k].ok)b.classList.add('ok');else if(k===mp.sel)b.classList.add('no')});const h=document.createElement('strong');h.textContent=!mp.mine?'Correct answer shown. ':mp.pts?`Correct! +${mp.pts} points. `:mp.sel<0?'Time’s up. ':'Not quite. ';$('mfb').replaceChildren(h,document.createTextNode(mp.cur[7]||''));if(mp.mine&&mp.out==='hearts'){const x=document.createElement('span');x.className='rw';x.textContent='💔 No hearts left. You are out, but you can still watch and chat.';$('mfb').appendChild(x)}$('mpscore').textContent=mp.sc+' pts'}
+/* Leaving marks my row stale instead of deleting it: the publishable key is not allowed to
+   DELETE anything, and the server prunes rows that stop refreshing. Every client already
+   ignores a row older than MP_TTL, so leaving still looks instant to the rest of the room. */
+function mpLeave(m){if(!mp)return;clearInterval(mp.tm);stopTicker(mp.lp);const h=mp.host,c=mp.code,u=mp.uid,gone=new Date(0).toISOString();mp=null;if(sb){sb.from('players').update({last_seen:gone}).eq('room_code',c).eq('uid',u).then(({error})=>{if(error)__plog('player leave',error.message)});if(h)sb.from('rooms').update({status:'closed',updated_at:gone}).eq('room_code',c).then(({error})=>{if(error)console.warn(error)})}show('setup');note(m||'')}
+async function hostRoom(){if(!enGate(note))return;if(!sb){note('Multiplayer is still connecting. Try again shortly.');return}const idx=Q.map((q,i)=>i).filter(i=>st.langs.has(Q[i][0])&&st.cats.has(Q[i][1]));if(!idx.length){note('Pick at least one language and part first.');return}
+ const cfg={pool:idx,n:Math.min(st.n,idx.length),t:st.t,pub:$('pubchk').checked};cfg.ids=shuffle(idx).slice(0,cfg.n).sort((a,b)=>dif(Q[a])-dif(Q[b]));const code=mkCode();
+ const {error}=await sb.from('rooms').insert({room_code:code,is_public:cfg.pub,status:'open'});if(error){console.error(error);note('Could not create room. Run the Supabase SQL setup first.');return}note('');await mpEnter(code,true,cfg)}
+$('hostbtn').onclick=hostRoom;
+$('joinbtn').onclick=async()=>{if(!enGate(note))return;const c=$('jcode').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length<3){note('Type the room code first.');return}note('');await mpEnter(c,false)};
+$('quick').onclick=async()=>{if(!enGate(note))return;if(!sb){note('Multiplayer is still connecting.');return}note('Looking for an open room…');const cutoff=new Date(Date.now()-3600000).toISOString();const {data,error}=await sb.from('rooms').select('room_code').eq('is_public',true).eq('status','open').gte('updated_at',cutoff).limit(30);if(error){console.error(error);note('Quick Match needs the Supabase SQL setup.');return}if(data&&data.length){const h=data[Math.floor(Math.random()*data.length)];note('');await mpEnter(h.room_code,false)}else{$('pubchk').checked=true;note('Nobody is hosting right now, so you are hosting a public room.');await hostRoom()}};
+$('mpstart').onclick=()=>{if(!mp||!mp.host)return;if(!enGate(t=>{$('mpwait').textContent=t}))return;{const gu=rmPeers().filter(p=>!p.isMe&&p.role!=='host'&&!p.sp&&typeof p.nm==='string');if(gu.some(p=>!p.rd)&&!(mp.warnUntil&&Date.now()<mp.warnUntil)){mp.warnUntil=Date.now()+4000;mpRender();return}}mp.warnUntil=0;mp.qt=Date.now();setG({...mp.g,ph:'q',qi:0});updateRoomListing('play')};
+$('mpagain').onclick=()=>{if(!mp)return;
+ if(!mp.host){mp.ready=!mp.ready;syncSelf();sfx.coin();mpRender();return}
+ if(!enGate(t=>{$('mpagainnote').textContent=t}))return;
+ const c=mp.cfg;if(!c||!Array.isArray(c.pool)||!c.pool.length){$('mpagainnote').textContent='The room settings are missing, so leave and host a new room.';return}
+ const g=mp.g||{};mp.qt=Date.now();
+ setG({...g,ph:'q',qi:0,ids:shuffle(c.pool).slice(0,c.n).sort((a,b)=>dif(Q[a])-dif(Q[b])),tl:c.t,rnd:(g.rnd||1)+1});
+ updateRoomListing('play')};
+$('mpleave').onclick=()=>{const b=$('mpleave');if(mp&&(mp.ph==='q'||mp.ph==='rev')&&!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Leave now? Tap again';setTimeout(()=>{b.classList.remove('sure');b.textContent='🚪 Leave room'},3500);return}b.classList.remove('sure');b.textContent='🚪 Leave room';mpLeave('')};
+$('mpleave2').onclick=()=>mpLeave('');
+$('mpready').onclick=()=>{if(!mp||mp.host)return;if(!mp.ready&&!enGate(t=>{$('mpwait').textContent=t}))return;mp.ready=!mp.ready;syncSelf();sfx.coin();mpRender()};
+$('theme').onclick=()=>{const r=document.documentElement;const d=getComputedStyle(r).getPropertyValue('--bg').trim()==='#110f29';r.setAttribute('data-theme',d?'light':'dark')};
+
+/* No socket to heal any more. Catch up right away when the tab comes back. */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mp){mp.nextPoll=0;pollOnce();mpRender()}});
+</script>
+</body>
+</html>
