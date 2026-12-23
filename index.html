@@ -156,8 +156,7 @@ input[type=text]{font:inherit;background:var(--sf);color:var(--ink);border:2px s
 <div id="mpend" hidden>
 <h1 id="mpetitle"></h1>
 <div class="prize" id="mprize" hidden></div>
-<div class="row"><button class="go" id="mpagain" hidden>🔁 Play again</button><button class="leave" id="mpleave2">🚪 Leave room</button></div>
-<p id="mpagainnote" style="margin:.6em 0 0;color:var(--mut)" aria-live="polite"></p>
+<div class="row"><button class="go" id="mpagain" hidden>Play again</button><button class="leave" id="mpleave2">🚪 Leave room</button></div>
 </div>
 <div id="mpbwrap" hidden><h2>Scoreboard</h2><div class="stats" id="mpboard"></div></div>
 <div id="mpchat" hidden>
@@ -458,7 +457,7 @@ A('html','con','Which attribute gives an image its alternative text?',null,['alt
 A('html','out','What does this CSS change?','p { font-size: 20px; }',['The text size of every paragraph','The colour of a paragraph','The width of the page','Nothing'],'p picks every paragraph, and font-size sets how big the letters are.',['Write a rule that makes every p 20px.','p { font-size: 20px; }|p { font-size: 20px }']),
 A('html','con','Which symbol selects a class in CSS?',null,['A dot, like .box','A hash, like #box','A star, like *box','An at sign, like @box'],'A dot picks a class. A hash picks an id.',['Write a rule for the class box with a red background.','.box { background: red; }|.box { background: red }']),
 A('html','fn','Which CSS function lets you do a sum for a size?',null,['calc()','sum()','math()','size()'],'calc lets you mix units, like 100% minus 20px.',['Write a width of 100% minus 20px.','width: calc(100% - 20px)']),
-A('html','lib','Which tag loads JavaScript from a file?',null,['<script>','<js>','<code>','<link>'],'script with a src attribute loads the file.',['Write a script tag that loads app.js.']),
+A('html','lib','Which tag loads JavaScript from a file?',null,['<script>','<js>','<code>','<link>'],'script with a src attribute loads the file.',['Write a script tag that loads app.js.','<script src="app.js"><\/script>']),
 A('html','con','Which tag sets the title shown in the browser tab?',null,['<title>','<head>','<name>','<h1>'],'title goes inside head and names the tab.',['Write a title tag that says Home.','<title>Home</title>']),
 A('ard','out','What does this print?','for (int i = 0; i < 3; i++) {\n  Serial.println(i);\n}',['0, 1, 2','1, 2, 3','0, 1, 2, 3','3'],'i starts at 0 and stops before 3.',['Write a for loop header that counts i from 0 to 4.','for (int i = 0; i < 5; i++) {']),
 A('ard','fn','What does digitalRead(2) give back?',null,['HIGH or LOW','A number from 0 to 1023','A letter','Nothing'],'It tells you if pin 2 has voltage (HIGH) or not (LOW).',['Read pin 2 into int s.','int s = digitalRead(2)']),
@@ -1065,25 +1064,22 @@ if(d>=5)GS.hard++;if(l==='ard'||l==='esp')GS.hw++;if(d>=3&&secs<3)GS.fast=true;
 GS.xp+=xp;GS.coins+=coins;return{xp,coins,msg}}
 function chk(s,c){const nb=[];BD.forEach(b=>{if(!P.badges[b.id]&&b.t(P,s,c)){P.badges[b.id]=1;P.coins+=25;nb.push(b)}});return nb}
 function onEnd(total,right,m,early){const pct=total?right/total:0;let medal=null;
-/* In a room only the round's winner gets a medal: gold, or diamond if the winner also
-   had a perfect game. Everyone else gets their placing, never a winner's card. */
-if(m){if(m.players>1&&m.rank===0)medal=(pct===1&&total>=5)?'diamond':'gold'}
+if(m){medal=m.players>1?['gold','silver','bronze'][m.rank]||null:null;if(pct===1&&total>=5)medal='diamond'}
 else medal=pct===1&&total>=5?'diamond':pct>=.9?'gold':pct>=.7?'silver':pct>=.5?'bronze':null;
 if(early)medal=null;const bonus=medal?{bronze:20,silver:50,gold:100,diamond:200}[medal]:0,doneXp=early?0:20+(medal?{bronze:10,silver:25,gold:50,diamond:100}[medal]:0);
 const lvB=lvl(P.xp);P.xp+=GS.xp+doneXp;P.coins+=GS.coins+bonus;P.games++;if(medal)P.medals[medal]=(P.medals[medal]||0)+1;
 if(pct===1&&total>=5&&!early)P.perfect++;Object.keys(GS.langs).forEach(k=>P.langs[k]=1);P.hw+=GS.hw;P.hard+=GS.hard;
 if(m&&m.rank===0&&m.players>1&&!early)P.wins++;
 const nb=chk(GS,{pct:early?0:pct,total,mp:m}),lvA=lvl(P.xp);save();renderProf();
-return{medal,xp:GS.xp+doneXp,coins:GS.coins+bonus+nb.length*25,lvB,lvA,nb,early:!!early,room:!!m,place:m&&typeof m.rank==='number'?m.rank+1:0,players:m?m.players:1}}
+return{medal,xp:GS.xp+doneXp,coins:GS.coins+bonus+nb.length*25,lvB,lvA,nb,early:!!early}}
 function fixReward(){P.xp+=15;P.coins+=5;P.fixes++;sfx.coin();const nb=chk({best:0},{pct:0,total:0});save();renderProf();if(nb.length)setTimeout(sfx.level,350);return nb.map(b=>' New badge: '+b.e+' '+b.n+'!').join('')}
 function rewardNote(box,rw){if(!rw||!rw.xp)return;const x=document.createElement('span');x.className='rw';x.textContent='+'+rw.xp+' XP · +'+rw.coins+' coins'+(rw.msg?' · '+rw.msg:'');box.appendChild(x)}
 function answerSound(ok,rw){setTimeout(()=>{if(ok){sfx.ok();setTimeout(sfx.coin,280);if(rw.msg)setTimeout(sfx.streak,560)}else sfx.bad()},60)}
 function confetti(el){if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;const w=document.createElement('div');w.className='conf';w.setAttribute('aria-hidden','true');const cl=['#ffc933','#9a86ff','#35d08a','#ff6b81','#5b3df5'];for(let i=0;i<30;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cl[i%5];p.style.animationDelay=Math.random()*.7+'s';w.appendChild(p)}el.appendChild(w);setTimeout(()=>w.remove(),3500)}
-function showPrize(s,id){const el=$(id||'prize');const place=s.place>1?(s.place===2?'2nd':s.place===3?'3rd':s.place+'th'):'';
-const M={bronze:['🥉','Bronze medal'],silver:['🥈','Silver medal'],gold:['🥇','Gold medal'],diamond:['💎','Diamond medal. A perfect game!']}[s.medal]||['🎯',place?'You finished '+place+' of '+s.players+'.':(s.early?'Game ended early. Finish a game to win a medal.':'No medal this time. Keep practising!')];
+function showPrize(s,id){const el=$(id||'prize');const M={bronze:['🥉','Bronze medal'],silver:['🥈','Silver medal'],gold:['🥇','Gold medal'],diamond:['💎','Diamond medal. A perfect game!']}[s.medal]||['🎯',s.early?'Game ended early. Finish a game to win a medal.':'No medal this time. Keep practising!'];
 const a=40*(s.lvA-1)**2,b=40*s.lvA**2,pc=Math.round((P.xp-a)/(b-a)*100);
 el.innerHTML='<div class="medal">'+M[0]+'</div><h2 style="margin:.2em 0">'+M[1]+'</h2><div class="rwrow"><b>+'+s.xp+' XP</b><b>+'+s.coins+' 🪙</b></div><div class="xpbar"><i style="width:'+pc+'%"></i></div><p style="margin:.4em 0">Level '+s.lvA+' · '+rank(s.lvA)+'</p>'+(s.lvA>s.lvB?'<p class="lvup">🎉 Level up! You reached level '+s.lvA+'</p>':'')+s.nb.map(x=>'<p class="newb">'+x.e+' New badge: <b>'+x.n+'</b>. '+x.d+'. +25 🪙</p>').join('');
-el.style.borderColor=(s.room&&!s.medal)?'var(--ln)':'var(--gold)';el.hidden=false;if(s.medal||!s.room)confetti(el);sfx[s.medal?'prize':'coin']();if(s.lvA>s.lvB||s.nb.length)setTimeout(sfx.level,1600)}
+el.hidden=false;confetti(el);sfx[s.medal?'prize':'coin']();if(s.lvA>s.lvB||s.nb.length)setTimeout(sfx.level,1600)}
 function renderProf(){const l=lvl(P.xp),a=40*(l-1)**2,b=40*l*l,pc=Math.round((P.xp-a)/(b-a)*100),m=P.medals;
 $('prof').innerHTML='<div class="av" aria-hidden="true">'+l+'</div><div style="flex:1;min-width:170px"><b>Level '+l+' · '+rank(l)+'</b><div class="xpbar"><i style="width:'+pc+'%"></i></div><small style="color:var(--mut)">'+(P.xp-a)+' / '+(b-a)+' XP to level '+(l+1)+'</small></div><div style="text-align:right"><b>🪙 '+P.coins+'</b><br><b>⚡ <span id="enval"></span></b><br><small style="color:var(--mut)"><span id="entimer"></span> · '+P.games+' games</small></div>';
 $('shelf').innerHTML='<p style="margin:.4em 0;font-size:1.1rem">🥉 '+(m.bronze|0)+' &nbsp; 🥈 '+(m.silver|0)+' &nbsp; 🥇 '+(m.gold|0)+' &nbsp; 💎 '+(m.diamond|0)+'</p><div class="badges">'+BD.map(x=>'<div class="bdg'+(P.badges[x.id]?'':' off')+'"><b>'+x.e+' '+x.n+'</b>'+x.d+'</div>').join('')+'</div>';renderEnergy()}
@@ -1129,154 +1125,108 @@ function heartNote(o){if(o!=='hearts')return;const x=document.createElement('spa
 function twoStep(btn,label,fn){let t=0;btn.onclick=()=>{if(btn.classList.contains('sure')){clearTimeout(t);btn.classList.remove('sure');btn.textContent=label;fn();return}btn.classList.add('sure');btn.textContent='Sure? Tap again';t=setTimeout(()=>{btn.classList.remove('sure');btn.textContent=label},3000)}}
 Object.assign(sfx,{heart:play(t=>{tn(330,t,.15,'sawtooth',.2);tn(247,t+.12,.3,'sawtooth',.2)}),msg:play(t=>{tn(880,t,.07,'sine',.15);tn(1175,t+.06,.1,'sine',.12)})});
 twoStep($('surr'),'🏳️ Surrender',()=>{if(!g)return;clearInterval(timer);g.over='surrender';finish()});
-twoStep($('msurr'),'🏳️ Surrender',()=>{if(!mp||mp.out)return;mp.out='surrender';mp.ans=true;syncSelf();[...$('mopts').children].forEach(b=>b.disabled=true);$('mfifty').disabled=true;$('msurr').disabled=true;$('mfb').textContent='You surrendered. You can still watch and chat.'});
+twoStep($('msurr'),'🏳️ Surrender',()=>{if(!mp||mp.out)return;mp.out='surrender';mp.ans=true;pres(room,{sp:1,out:1});[...$('mopts').children].forEach(b=>b.disabled=true);$('mfifty').disabled=true;$('msurr').disabled=true;$('mfb').textContent='You surrendered. You can still watch and chat.'});
 $('mfifty').onclick=()=>{if(!mp||mp.used50||mp.ans||!mp.o||mp.out)return;mp.used50=true;$('mfifty').disabled=true;$('mfifty').textContent='✂️ 50:50 used';shuffle(mp.o.map((o,i)=>i).filter(i=>!mp.o[i].ok)).slice(0,2).forEach(i=>{const b=$('mopts').children[i];b.classList.add('gone');b.disabled=true})};
 function chatAdd(nm,t,kind){const l=$('chlog');const p=document.createElement('p');if(kind==='sys'){p.className='sys';p.textContent=t}else{const b=document.createElement('b');b.textContent=nm+': ';p.append(b,document.createTextNode(t))}l.appendChild(p);while(l.children.length>60)l.removeChild(l.firstChild);l.scrollTop=l.scrollHeight}
-function chatSend(t){if(!mp||!sb)return;t=String(t||'').trim().slice(0,120);if(!t)return;const now=Date.now();if(now-(mp.lastChat||0)<700)return;mp.lastChat=now;chatAdd(mp.nm+' (you)',t);(mp.pend=mp.pend||[]).push(t);sb.from('messages').insert({room_code:mp.code,nm:mp.nm,body:t}).then(({error})=>{if(!error)return;__plog('chat insert',error.message);if(mp){const i=mp.pend.indexOf(t);if(i>=0)mp.pend.splice(i,1)}})}
+function chatRecv(m){if(!mp||!m||typeof m.t!=='string')return;chatAdd(cleanNm(m.n||'Player'),m.t.slice(0,120));sfx.msg()}
+function chatSend(t){if(!mp||!room||!room.chat)return;t=String(t||'').trim().slice(0,120);if(!t)return;const now=Date.now();if(now-(mp.lastChat||0)<700)return;mp.lastChat=now;chatAdd(mp.nm+' (you)',t);try{Promise.resolve(room.chat({n:mp.nm,t})).catch(()=>{})}catch(e){}}
 $('chsend').onclick=()=>{chatSend($('chin').value);$('chin').value=''};
 $('chin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('chsend').onclick()}};
 document.querySelectorAll('#chq button').forEach(b=>{b.onclick=()=>chatSend(b.dataset.m)});
-/* multiplayer rooms: plain HTTPS polling on Supabase's REST API.
-   No websockets, no realtime channels: every read and write below is an ordinary fetch. */
+/* multiplayer rooms: Supabase Realtime + public room directory */
 const SUPABASE_URL='https://ziveizhewrlhambfqfkj.supabase.co';
 const SUPABASE_KEY='sb_publishable_bwLuo2SDI-9WeMOBjY_ZAg_4jslnF7I';
-const MP_TTL=60000,MP_TICK=400,MP_POLL_IDLE=2000,MP_POLL_LIVE=1000;
-let sb=null,mp=null;
+let sb=null,RM=null,room=null,mp=null;
 const uid=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():('u'+Math.random().toString(36).slice(2)+Date.now().toString(36));
+const pres=(r,o)=>{try{return r&&r.presence?Promise.resolve(r.presence(o)):Promise.resolve()}catch(e){console.warn('Presence update failed',e);return Promise.resolve()}};
 const cleanNm=s=>String(s).replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,14);
 const myName=()=>{const v=cleanNm($('nick').value.trim())||'Player '+(100+Math.floor(Math.random()*900));try{localStorage.setItem('cqp-nick',v)}catch(e){}return v};
 try{$('nick').value=localStorage.getItem('cqp-nick')||''}catch(e){}
 const note=t=>{$('mpmsg').textContent=t};
-const __plog=(...a)=>{try{console.warn('[room]',...a)}catch(e){}};
 (async()=>{try{
  if(!window.supabase||!window.supabase.createClient)throw new Error('Supabase client library did not load');
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ RM={join:async name=>{const key=uid(),ch=sb.channel(name,{config:{presence:{key}}});const r={channel:ch,key,local:{},peerCb:null,leaveCb:null,presence:async o=>{r.local={...r.local,...o,_uid:key};return ch.track(r.local)},peers:()=>Object.entries(ch.presenceState()).flatMap(([k,arr])=>(arr||[]).map(v=>({...v,isMe:v._uid===key}))),onPeers:(a,b)=>{r.peerCb=a;r.leaveCb=b;},onChat:f=>{r.chatCb=f},onPl:f=>{r.plCb=f},onGs:f=>{r.gsCb=f},bc:(ev,o)=>ch.send({type:'broadcast',event:ev,payload:o}),chat:o=>ch.send({type:'broadcast',event:'chat',payload:o}),leave:async()=>{try{await ch.untrack()}catch(e){};return sb.removeChannel(ch)}};
+ // Supabase Realtime requires all event handlers to be registered BEFORE subscribe().
+ ch.on('broadcast',{event:'chat'},m=>r.chatCb&&r.chatCb(m.payload));
+ ch.on('broadcast',{event:'pl'},m=>r.plCb&&r.plCb(m.payload));
+ ch.on('broadcast',{event:'gs'},m=>r.gsCb&&r.gsCb(m.payload));
+ ch.on('presence',{event:'sync'},()=>r.peerCb&&r.peerCb());
+ ch.on('presence',{event:'join'},()=>r.peerCb&&r.peerCb());
+ ch.on('presence',{event:'leave'},()=>r.leaveCb&&r.leaveCb());
+ await new Promise((resolve,reject)=>{let done=false;ch.subscribe(status=>{if(status==='SUBSCRIBED'&&!done){done=true;resolve()}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){if(!done){done=true;reject(new Error(status))}}})});return r;}};
  ['hostbtn','quick','joinbtn'].forEach(i=>$(i).disabled=false);note('Multiplayer connected. Create a room or join with a code.');
  }catch(e){console.error(e);['hostbtn','quick','joinbtn'].forEach(i=>$(i).disabled=true);note('Could not connect to Supabase. Check your setup and reload the page.')}})();
-/* ---- transport: everyone writes only their own player row and reads the room back ---- */
-function mpPayload(){return{room_code:mp.code,uid:mp.uid,name:mp.nm,role:mp.role,score:mp.sc|0,answer:typeof mp.ansAt==='number'?mp.ansAt:-1,hearts:typeof mp.hearts==='number'?mp.hearts:2,spectator:!!(mp.spec||mp.out),ready:!!mp.ready,out_reason:mp.out||null,last_seen:new Date().toISOString()}}
-function syncSelf(){if(!mp||!sb)return;sb.from('players').upsert(mpPayload(),{onConflict:'room_code,uid'}).then(({error})=>{if(error)__plog('player upsert',error.message)})}
-/* 42P01 = no such table, 42703 = no such column, 42501 = blocked by RLS */
-function mpSetup(e){if(!mp||mp.setupWarned||!e)return;const c=e.code||'';if(c!=='42P01'&&c!=='42703'&&c!=='42501'&&!/relation .* does not exist|column .* does not exist|permission denied/i.test(e.message||''))return;mp.setupWarned=1;chatAdd('','The room tables are not set up yet. Run the SQL file in Supabase, then reload this page.','sys')}
-function mpWriteState(){if(!mp||!mp.host||!mp.g||!sb)return;sb.from('rooms').update({state:mp.g,updated_at:new Date().toISOString()}).eq('room_code',mp.code).then(({error})=>{if(error){__plog('state write',error.message);if(mp&&!mp.warnedState){mp.warnedState=1;chatAdd('','Could not save the game state. Run the SQL file in Supabase, then reload this page.','sys')}}})}
-/* Chat rows come back newest-last; the seen set keeps a short overlap window from rendering twice. */
-function chatIngest(rows){if(!mp)return;mp.chatSeen=mp.chatSeen||new Set();mp.pend=mp.pend||[];rows.forEach(m=>{const t=Date.parse(m.created_at);if(t&&t+1>(mp.chatTs||0))mp.chatTs=t+1;const key=m.created_at+'|'+m.nm+'|'+m.body;if(mp.chatSeen.has(key))return;mp.chatSeen.add(key);const body=String(m.body==null?'':m.body).slice(0,120);if(m.nm===mp.nm){const i=mp.pend.indexOf(body);if(i>=0){mp.pend.splice(i,1);return}}chatAdd(cleanNm(m.nm||'Player'),body);sfx.msg()});if(mp.chatSeen.size>400)mp.chatSeen=new Set(Array.from(mp.chatSeen).slice(-200))}
-/* One poll = upsert my row + read every row in the room + read new chat (+ read the state row as a guest). */
-async function pollOnce(){if(!mp||!sb||mp.busy)return;const code=mp.code;mp.busy=true;
- const since=new Date((mp.chatTs||Date.now())-3000).toISOString();
- const jobs=[sb.from('players').upsert(mpPayload(),{onConflict:'room_code,uid'}),sb.from('players').select('uid,name,role,score,answer,hearts,spectator,ready,out_reason,last_seen').eq('room_code',code),sb.from('messages').select('nm,body,created_at').eq('room_code',code).gt('created_at',since).order('created_at',{ascending:true}).limit(100)];
- if(!mp.host)jobs.push(sb.from('rooms').select('state').eq('room_code',code).maybeSingle());
- try{const [ur,sr,cr,rr]=await Promise.all(jobs);if(!mp||mp.code!==code)return;
-  if(ur&&ur.error){__plog('player upsert',ur.error.message);mpSetup(ur.error)}
-  if(sr&&sr.error){__plog('players read',sr.error.message);mpSetup(sr.error)}
-  if(sr&&!sr.error&&sr.data){mp.rows=sr.data;mp.lastOk=Date.now()}
-  if(rr){if(rr.error)__plog('state read',rr.error.message);else if(rr.data){mp.stAt=Date.now();const s=rr.data.state;if(s&&Array.isArray(s.ids)&&(!mp.st||(s.v||0)>=(mp.st.v||0)))mp.st=s}}
-  else mp.stAt=Date.now();
-  if(cr&&cr.error)__plog('chat read',cr.error.message);else if(cr&&cr.data&&cr.data.length)chatIngest(cr.data);
-  mpRender();
- }catch(e){__plog('poll failed',e&&e.message)}
- finally{if(mp&&mp.code===code)mp.busy=false}}
 const mkCode=()=>Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
 async function mpEnter(code,host,cfg){
- const nm=myName();
- mp={code,host,cfg,uid:uid(),nm,role:host?'host':'p',sc:0,seen:-1,ansAt:-1,rev:-1,q0:undefined,spec:!host,out:null,ready:false,hearts:2,used50:false,enPaid:false,mine:false,ans:false,got:false,t:Date.now(),rows:[],st:null,stAt:0,lastOk:0,nextPoll:0,busy:false,sweepAt:0,lastTick:Date.now(),chatTs:Date.now()-3000,chatSeen:new Set(),pend:[],lastChat:0};
- if(host)mp.g={ph:'lobby',qi:0,ids:cfg.ids,tl:cfg.t,v:1,rnd:1};
+ let r;try{r=await RM.join('qz-'+code)}catch(e){console.error(e);note('Could not open that room. Check the code and try again.');return}
+ room=r;mp={code,host,cfg,sc:0,seen:-1,rev:-1,q0:undefined,spec:false,t:Date.now(),ans:false,got:false,hearts:2,used50:false,out:false,enPaid:false,mine:false};
  gsReset();show('mp');$('mphead').textContent=host?'You are the host':'In a room';
- $('chlog').replaceChildren();$('mpchat').hidden=false;
- if(host)mpWriteState();
- syncSelf();
- mp.lp=startTicker(mpLoop,MP_TICK);
- pollOnce();
- mpRender();}
-/* The host is the only writer of the shared game state. Every write bumps the version,
-   and a guest keeps whichever version is newest, exactly as before. */
-function setG(g){if(!mp)return;g={...g,v:((mp.g&&mp.g.v)||0)+1};mp.g=g;mp.st=g;mp.stAt=Date.now();mpWriteState()}
-/* Everything that belongs to one round, cleared when the next round starts. */
-function mpRoundReset(rnd){mp.rnd=rnd;mp.sc=0;mp.hearts=2;mp.used50=false;mp.out=null;mp.spec=false;mp.ready=false;mp.ansAt=-1;mp.ans=false;mp.mine=false;mp.seen=-1;mp.rev=-1;mp.paid=0;mp.enPaid=false;mp.pts=0;mp.sel=-1;mp.warnUntil=0;$('mprize').hidden=true;$('mprize').replaceChildren();gsReset();syncSelf()}
-/* End of a round: the host can start the next one straight away, everyone else can
-   ask for it. A guest's ready flag doubles as that request; a new round clears it. */
-function mpAgainUI(pl){const b=$('mpagain'),n=$('mpagainnote'),gu=pl.filter(p=>p.role!=='host'),want=gu.filter(p=>p.rd).length;b.hidden=false;b.disabled=false;
- if(mp.host){b.textContent='🔁 Play again';n.textContent=gu.length?(want===gu.length?'Everyone wants another round. Tap to start it.':want?want+' of '+gu.length+' want another round. Tap to start it.':'Same settings, new questions, scores back to 0.'):'Same settings, new questions, scores back to 0.'}
- else{b.textContent=mp.ready?'✅ You are in for the next round':'🔁 Play again';n.textContent=mp.ready?'Waiting for the host to start the next round…':'Tap to tell the host you want another round.'}}
-/* The room's player rows are the player list. Rows not refreshed within MP_TTL are ignored. */
-function rmPeers(){if(!mp)return[];const now=Date.now(),out=[];(mp.rows||[]).forEach(r=>{const seen=r.last_seen?Date.parse(r.last_seen):0;if(!seen||now-seen>MP_TTL)return;out.push({_uid:r.uid,nm:r.name,role:r.role,sc:r.score|0,a:typeof r.answer==='number'?r.answer:-1,h:typeof r.hearts==='number'?r.hearts:2,sp:!!r.spectator,out:r.out_reason||null,rd:!!r.ready,isMe:r.uid===mp.uid})});return out}
+ // Register presence listeners before tracking this player, then wait for tracking
+ // to finish before rendering. This prevents the lobby staying hidden on first load.
+ room.onPeers(()=>mpRender(),()=>mpRender());
+ room.onPl(d=>{if(mp&&d&&d._uid&&d._uid!==room.key){mp.pb=mp.pb||{};mp.pb[d._uid]={t:Date.now(),d}}});
+ room.onGs(d=>{if(mp&&!mp.host&&d&&d.g&&Array.isArray(d.g.ids)&&(!mp.bg||(d.g.v||0)>=(mp.bg.v||0))){mp.bg=d.g;mp.bgAt=Date.now()}});
+ const nm=myName();mp.nm=nm;if(room.onChat)room.onChat(chatRecv);$('chlog').replaceChildren();$('mpchat').hidden=false;
+ try{if(host){mp.g={ph:'lobby',qi:0,ids:cfg.ids,tl:cfg.t};await pres(room,{nm,role:'host',sc:0,a:-1,h:2,g:mp.g})}else{await pres(room,{nm,role:'p',sc:0,a:-1,h:2,sp:1})}}
+ catch(e){console.error('Could not publish room presence',e);note('Connected to the room, but could not publish your player presence. Check Supabase Realtime settings.');return}
+ mp.lp=startTicker(mpLoop,400);mpRender();}
+const setG=g=>{g={...g,v:((mp.g&&mp.g.v)||0)+1};mp.g=g;pres(room,{g});bcastG()};
+function bcastG(){try{if(room&&room.bc&&mp&&mp.g)Promise.resolve(room.bc('gs',{g:mp.g})).catch(()=>{})}catch(e){}}
+function rmPeers(){const ps=room.peers(),seen=new Set(ps.map(p=>p._uid)),now=Date.now(),out=ps.slice();Object.values((mp&&mp.pb)||{}).forEach(b=>{if(now-b.t<7000&&!seen.has(b.d._uid))out.push({...b.d,isMe:false})});return out}
 function startTicker(fn,ms){try{if(window.Worker&&window.URL&&URL.createObjectURL){const w=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},'+ms+')'],{type:'text/javascript'})));w.onmessage=()=>fn();return{stop:()=>w.terminate()}}}catch(e){}const id=setInterval(fn,ms);return{stop:()=>clearInterval(id)}}
 function stopTicker(t){if(t&&t.stop)t.stop();else clearInterval(t)}
 async function updateRoomListing(status){if(!mp||!mp.host)return;const {error}=await sb.from('rooms').update({status,updated_at:new Date().toISOString()}).eq('room_code',mp.code);if(error)console.warn('Room listing update failed',error)}
-/* Some browsers refuse blob workers or stall them in the background. If the ticker above
-   has not run for a while, this plain timer takes over so the room keeps polling. */
-setInterval(()=>{if(mp&&Date.now()-(mp.lastTick||0)>700)mpLoop()},250);
-function mpLoop(){if(!mp)return;mp.lastTick=Date.now();const now=Date.now(),ps=rmPeers(),hp=ps.find(p=>p.role==='host'),blind=now-(mp.lastOk||mp.t)>12000;
- // The host's own player row is the liveness signal now: it is refreshed every 2s while the
- // host is in the room, and it goes stale on its own within MP_TTL once the host leaves. The
- // room row cannot stand in for it any more, because nothing in this file deletes rows.
- if(hp)mp.lastHostSeen=now;
- // A guest only gives up when its own polls are getting through and the host has been
- // missing for a long time, so a blip on the guest's own network never kicks it out.
- if(!mp.host&&!blind&&!hp&&now-(mp.lastHostSeen||mp.t)>40000){mpLeave(mp.got?'The host appears to have left the room.':'No host found in this room.');return}
- // 2s while idle, 1s while a question is on screen (asked and revealed), so the next
- // question never arrives late.
- if(now>=mp.nextPoll){mp.nextPoll=now+((mp.ph==='q'||mp.ph==='rev')?MP_POLL_LIVE:MP_POLL_IDLE);pollOnce()}
- if(mp.host)hostTick();
- mpRender()}
+function mpLoop(){if(!mp)return;const now=Date.now(),ps=rmPeers(),hp=ps.find(p=>p.role==='host'),bgOk=mp.bg&&now-mp.bgAt<10000;
+ // Presence can briefly disappear while Supabase resynchronizes. Guests also get the game state by broadcast,
+ // so only leave when BOTH the presence record and the broadcast have been missing for a long time.
+ if(hp||bgOk)mp.lastHostSeen=now;
+ if(!mp.host&&!hp&&!bgOk&&now-(mp.lastHostSeen||mp.t)>40000){mpLeave(mp.got?'The host appears to have left the room.':'No host found in this room.');return}
+ if(now-(mp.hb||0)>2500){mp.hb=now;pres(room,{});try{Promise.resolve(room.bc('pl',room.local)).catch(()=>{})}catch(e){}if(mp.host)bcastG()}
+ if(mp.host)hostTick();mpRender()}
 function hostTick(){const g=mp.g;if(!g)return;const ps=rmPeers();
  if(g.ph==='q'){const pl=ps.filter(p=>typeof p.nm==='string'&&!p.sp);if(!pl.length&&ps.some(p=>typeof p.nm==='string')){setG({...g,ph:'end'});updateRoomListing('closed');return}const done=pl.length&&pl.every(p=>p.a===g.qi);const late=g.tl&&Date.now()-mp.qt>(g.tl+2)*1000;if(done||late){mp.rt=Date.now();setG({...g,ph:'rev'});updateRoomListing('play')}}
  else if(g.ph==='rev'&&Date.now()-mp.rt>5500){if(g.qi+1<g.ids.length){mp.qt=Date.now();setG({...g,ph:'q',qi:g.qi+1})}else{setG({...g,ph:'end'});updateRoomListing('closed')}}}
 function bd(box,pl,g,ans){box.replaceChildren(...pl.map((p,i)=>{const d=document.createElement('div');d.className='stat';const a=document.createElement('span');a.textContent=(i+1)+'.';const n=document.createElement('span');n.style.flex='1';n.textContent=String(p.nm).slice(0,14)+(p.isMe?' (you)':'')+(p.role==='host'?' ★':'')+(g.ph==='lobby'&&p.role!=='host'&&p.rd?' ✅ ready':'')+(ans&&p.a===g.qi?' ✓':'')+(p.sp?(p.out?' (out)':' (watching)'):'')+((g.ph==='q'||g.ph==='rev')&&typeof p.h==='number'?' '+heartsStr(p.h):'');const s=document.createElement('span');s.textContent=(p.sc|0)+' pts';d.append(a,n,s);return d}))}
-function mpRender(){if(!mp)return;const ps=rmPeers();
- // The host renders from its own local game state; guests render the state row they polled.
- // Newer version wins, same rule as before.
- let g=mp.host?mp.g:(mp.st||null);if(!mp.host&&mp.st&&g&&(mp.st.v||0)>(g.v||0))g=mp.st;
- if(!g||!Array.isArray(g.ids)){if(mp.host){$('mplobby').hidden=false;$('mpcode').textContent=mp.code.toUpperCase();$('mpwait').textContent='Waiting for the room…';$('mpstart').hidden=false;}return;}
- // A new round number means the host started another round: wipe this player's round state.
- if(typeof g.rnd==='number'){if(mp.rnd===undefined)mp.rnd=g.rnd;else if(mp.rnd!==g.rnd)mpRoundReset(g.rnd)}
- mp.got=true;mp.ph=g.ph;
+function mpRender(){if(!mp)return;const ps=rmPeers(),hp=ps.find(p=>p.role==='host');
+ // The host must render from its local game state; its own Presence record may not
+ // appear in presenceState() immediately after channel.track(). Guests use host presence.
+ let g=mp.host?(mp.g||(hp&&hp.g)):(hp&&hp.g);if(!mp.host&&mp.bg&&(!g||(mp.bg.v||0)>(g.v||0)))g=mp.bg;
+ if(!g||!Array.isArray(g.ids)){if(mp.host){$('mplobby').hidden=false;$('mpcode').textContent=mp.code.toUpperCase();$('mpwait').textContent='Waiting for room presence…';$('mpstart').hidden=false;}return;}mp.got=true;mp.ph=g.ph;
  const pl=ps.filter(p=>typeof p.nm==='string').sort((a,b)=>(b.sc|0)-(a.sc|0));
  mp.seenN=mp.seenN||new Set();pl.forEach(p=>{if(!p.isMe&&!mp.seenN.has(p.nm)){mp.seenN.add(p.nm);chatAdd('',p.nm+' is in the room','sys')}});
- if(mp.q0===undefined){mp.q0=g.ph==='lobby'?-1:g.qi;mp.spec=!mp.host&&(g.ph==='q'||g.ph==='rev');syncSelf()}
+ if(mp.q0===undefined){mp.q0=g.ph==='lobby'?-1:g.qi;mp.spec=g.ph!=='lobby'&&!mp.host;pres(room,{sp:mp.spec?1:null})}
  const lob=g.ph==='lobby',inG=g.ph==='q'||g.ph==='rev',end=g.ph==='end';
- if(lob&&(mp.sc||mp.seen>=0)){mp.paid=0;gsReset();$('mprize').hidden=true;mp.hearts=2;mp.used50=false;mp.out=false;mp.enPaid=false;mp.ready=false;mp.sc=0;mp.seen=-1;mp.rev=-1;mp.q0=-1;mp.spec=false;mp.ansAt=-1;mp.out=null;syncSelf()}
+ if(lob&&(mp.sc||mp.seen>=0)){mp.paid=0;gsReset();$('mprize').hidden=true;mp.hearts=2;mp.used50=false;mp.out=false;mp.enPaid=false;mp.ready=false;mp.sc=0;mp.seen=-1;mp.rev=-1;mp.q0=-1;mp.spec=false;pres(room,{sc:0,a:-1,ok:0,sp:null,h:2,out:null,rd:null})}
  if(g.ph==='q'&&g.qi!==mp.seen)mpAsk(g);
  if(g.ph==='rev'&&mp.seen===g.qi&&mp.rev!==g.qi)mpReveal(g);
  $('mplobby').hidden=!lob;$('mpgame').hidden=!(inG&&mp.seen>=0);$('mpbwrap').hidden=!(inG||end);$('mpend').hidden=!end;$('mpnote').hidden=!(inG&&mp.seen<0);
  if(lob){$('mpcode').textContent=mp.code.toUpperCase();bd($('mplist'),pl,g,0);$('mpstart').hidden=!mp.host;$('mpready').hidden=mp.host;{const gu=pl.filter(p=>!p.isMe&&p.role!=='host'),nr=gu.filter(p=>p.rd).length,warn=mp.warnUntil&&Date.now()<mp.warnUntil&&nr<gu.length;if(mp.host){$('mpstart').textContent=gu.length?'Start game ('+nr+'/'+gu.length+' ready)':'Start game';$('mpwait').textContent=warn?'⚠️ Not everyone is ready. Tap Start again to start anyway.':gu.length?(nr===gu.length?'Everyone is ready!':nr+' of '+gu.length+' players ready.'):'Share the code, or start alone.'}else{$('mpready').textContent=mp.ready?'✅ Ready! (tap to cancel)':'I’m ready ✅';$('mpwait').textContent=mp.ready?'Waiting for the host to start…':'Tap “I’m ready” when you are.'}}}
  if(inG||end)bd($('mpboard'),pl,g,g.ph==='q');if(inG)$('mpscore').textContent=mp.sc+' pts';
- if(end){$('mpetitle').textContent=pl[0]?String(pl[0].nm).slice(0,14)+' wins!':'Game over';mpAgainUI(pl);if(!mp.paid){mp.paid=1;if(mp.enPaid){const ri=pl.findIndex(p=>p.isMe);showPrize(onEnd(g.ids.length,GS.right,{rank:ri<0?null:ri,players:pl.length},!!mp.out),'mprize')}}}}
+ if(end){$('mpetitle').textContent=pl[0]?String(pl[0].nm).slice(0,14)+' wins!':'Game over';$('mpagain').hidden=!mp.host;if(!mp.paid){mp.paid=1;if(mp.enPaid){const rk=Math.max(0,pl.findIndex(p=>p.isMe));showPrize(onEnd(g.ids.length,GS.right,{rank:rk,players:pl.length},!!mp.out),'mprize')}}}}
 function mpAsk(g){const r=Q[g.ids[g.qi]];if(!r)return;mp.seen=g.qi;mp.cur=r;mp.rev=-1;mp.tl=g.tl;mp.t0=Date.now();mp.sel=-1;mp.pts=0;
- if(mp.spec&&g.qi>mp.q0){mp.spec=false;syncSelf()}if(!mp.enPaid&&!mp.spec&&!mp.out){if(enSpend(ENERGY_COST))mp.enPaid=true;else{mp.out='energy';syncSelf()}}const spec=mp.spec||!!mp.out;mp.ans=spec;mp.mine=false;mp.o=shuffle(r[4].map((t,i)=>({t,ok:i===r[5]})));
+ if(mp.spec&&g.qi>mp.q0){mp.spec=false;pres(room,{sp:mp.out?1:null})}if(!mp.enPaid&&!mp.spec&&!mp.out){if(enSpend(ENERGY_COST))mp.enPaid=true;else{mp.out='energy';pres(room,{sp:1,out:1})}}const spec=mp.spec||!!mp.out;mp.ans=spec;mp.mine=false;mp.o=shuffle(r[4].map((t,i)=>({t,ok:i===r[5]})));
  $('mpprog').textContent=`Question ${g.qi+1} of ${g.ids.length}`;$('mqbadge').innerHTML=badge(r[0],36);$('mqmeta').textContent=L[r[0]].n+' · '+C[r[1]];$('mqmeta').textContent+=' · Level '+dif(r)+' of 5';$('mqtext').textContent=r[2];
  const pic=$('mqpic');pic.hidden=!r[6];pic.innerHTML=r[6]?IMG[r[6]]:'';const pre=$('mqcode');pre.hidden=!r[3];if(r[3])pre.innerHTML=hl(r[3]);const box=$('mopts');box.innerHTML='';
  mp.o.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<b>${'ABCD'[i]}</b><span></span>`;b.lastChild.textContent=o.t;b.disabled=spec;b.onclick=()=>mpPick(i);box.appendChild(b)});
- $('mfb').textContent=spec?(mp.out==='energy'?'Not enough energy to play this game. You are watching.':mp.out?'You are out of this game. You can still watch and chat.':'You joined during a question. You will play from the next one.'):'';$('mfifty').disabled=spec||mp.used50;$('mfifty').textContent=mp.used50?'✂️ 50:50 used':'✂️ 50:50 · 1 left';$('mhearts').textContent=heartsStr(mp.hearts);$('msurr').className='giveup';$('msurr').textContent='🏳️ Surrender';$('msurr').disabled=!!mp.out;clearInterval(mp.tm);$('mpbar').parentNode.hidden=!g.tl;if(g.tl){mpTick();mp.tm=setInterval(mpTick,100)}mp.ansAt=-1;mp.ready=false;syncSelf()}
+ $('mfb').textContent=spec?(mp.out==='energy'?'Not enough energy to play this game. You are watching.':mp.out?'You are out of this game. You can still watch and chat.':'You joined during a question. You will play from the next one.'):'';$('mfifty').disabled=spec||mp.used50;$('mfifty').textContent=mp.used50?'✂️ 50:50 used':'✂️ 50:50 · 1 left';$('mhearts').textContent=heartsStr(mp.hearts);$('msurr').className='giveup';$('msurr').textContent='🏳️ Surrender';$('msurr').disabled=!!mp.out;clearInterval(mp.tm);$('mpbar').parentNode.hidden=!g.tl;if(g.tl){mpTick();mp.tm=setInterval(mpTick,100)}pres(room,{a:-1,ok:0,h:mp.hearts})}
 function mpTick(){if(!mp||!mp.tl)return;const left=Math.max(0,mp.tl-(Date.now()-mp.t0)/1000),p=left/mp.tl*100,b=$('mpbar');b.style.width=p+'%';b.style.background=p<30?'var(--bad)':p<60?'var(--gold)':'var(--good)';if(left<=0&&!mp.ans)mpPick(-1)}
 function mpPick(i){if(!mp||mp.ans||!mp.cur)return;mp.ans=true;mp.sel=i;const ok=i>=0&&mp.o[i].ok;const left=mp.tl?Math.max(0,mp.tl-(Date.now()-mp.t0)/1000):0;mp.pts=ok?100+(mp.tl?Math.round(left/mp.tl*100):0):0;mp.sc+=mp.pts;onAnswer(ok,dif(mp.cur),mp.tl?left/mp.tl:.5,mp.cur[0],mp.tl?mp.tl-left:99);mp.mine=true;if(!ok){mp.hearts=Math.max(0,mp.hearts-1);$('mhearts').textContent=heartsStr(mp.hearts);if(mp.hearts<=0){mp.out='hearts';$('msurr').disabled=true}}
- [...$('mopts').children].forEach((b,k)=>{b.disabled=true;if(k===i)b.style.outline='3px solid var(--ac)'});$('mfb').textContent=i<0?'Time’s up! Waiting for the others…':'Answer locked. Waiting for the others…';mp.ansAt=mp.seen;syncSelf()}
+ [...$('mopts').children].forEach((b,k)=>{b.disabled=true;if(k===i)b.style.outline='3px solid var(--ac)'});$('mfb').textContent=i<0?'Time’s up! Waiting for the others…':'Answer locked. Waiting for the others…';pres(room,{a:mp.seen,ok:ok?1:0,sc:mp.sc,h:mp.hearts,...(mp.out?{sp:1,out:1}:{})})}
 function mpReveal(g){mp.rev=g.qi;clearInterval(mp.tm);if(!mp.ans)mpPick(-1);if(mp.mine)(mp.pts?sfx.ok():sfx.bad());[...$('mopts').children].forEach((b,k)=>{b.disabled=true;b.style.outline='';if(mp.o[k].ok)b.classList.add('ok');else if(k===mp.sel)b.classList.add('no')});const h=document.createElement('strong');h.textContent=!mp.mine?'Correct answer shown. ':mp.pts?`Correct! +${mp.pts} points. `:mp.sel<0?'Time’s up. ':'Not quite. ';$('mfb').replaceChildren(h,document.createTextNode(mp.cur[7]||''));if(mp.mine&&mp.out==='hearts'){const x=document.createElement('span');x.className='rw';x.textContent='💔 No hearts left. You are out, but you can still watch and chat.';$('mfb').appendChild(x)}$('mpscore').textContent=mp.sc+' pts'}
-/* Leaving marks my row stale instead of deleting it: the publishable key is not allowed to
-   DELETE anything, and the server prunes rows that stop refreshing. Every client already
-   ignores a row older than MP_TTL, so leaving still looks instant to the rest of the room. */
-function mpLeave(m){if(!mp)return;clearInterval(mp.tm);stopTicker(mp.lp);const h=mp.host,c=mp.code,u=mp.uid,gone=new Date(0).toISOString();mp=null;if(sb){sb.from('players').update({last_seen:gone}).eq('room_code',c).eq('uid',u).then(({error})=>{if(error)__plog('player leave',error.message)});if(h)sb.from('rooms').update({status:'closed',updated_at:gone}).eq('room_code',c).then(({error})=>{if(error)console.warn(error)})}show('setup');note(m||'')}
-async function hostRoom(){if(!enGate(note))return;if(!sb){note('Multiplayer is still connecting. Try again shortly.');return}const idx=Q.map((q,i)=>i).filter(i=>st.langs.has(Q[i][0])&&st.cats.has(Q[i][1]));if(!idx.length){note('Pick at least one language and part first.');return}
+function mpLeave(m){if(!mp)return;clearInterval(mp.tm);stopTicker(mp.lp);const r=room,h=mp.host,c=mp.code;mp=null;room=null;try{Promise.resolve(r.leave()).catch(()=>{})}catch(e){}if(h&&sb)sb.from('rooms').delete().eq('room_code',c).then(({error})=>{if(error)console.warn(error)});show('setup');note(m||'')}
+async function hostRoom(){if(!enGate(note))return;if(!RM){note('Multiplayer is still connecting. Try again shortly.');return}const idx=Q.map((q,i)=>i).filter(i=>st.langs.has(Q[i][0])&&st.cats.has(Q[i][1]));if(!idx.length){note('Pick at least one language and part first.');return}
  const cfg={pool:idx,n:Math.min(st.n,idx.length),t:st.t,pub:$('pubchk').checked};cfg.ids=shuffle(idx).slice(0,cfg.n).sort((a,b)=>dif(Q[a])-dif(Q[b]));const code=mkCode();
  const {error}=await sb.from('rooms').insert({room_code:code,is_public:cfg.pub,status:'open'});if(error){console.error(error);note('Could not create room. Run the Supabase SQL setup first.');return}note('');await mpEnter(code,true,cfg)}
 $('hostbtn').onclick=hostRoom;
 $('joinbtn').onclick=async()=>{if(!enGate(note))return;const c=$('jcode').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length<3){note('Type the room code first.');return}note('');await mpEnter(c,false)};
 $('quick').onclick=async()=>{if(!enGate(note))return;if(!sb){note('Multiplayer is still connecting.');return}note('Looking for an open room…');const cutoff=new Date(Date.now()-3600000).toISOString();const {data,error}=await sb.from('rooms').select('room_code').eq('is_public',true).eq('status','open').gte('updated_at',cutoff).limit(30);if(error){console.error(error);note('Quick Match needs the Supabase SQL setup.');return}if(data&&data.length){const h=data[Math.floor(Math.random()*data.length)];note('');await mpEnter(h.room_code,false)}else{$('pubchk').checked=true;note('Nobody is hosting right now, so you are hosting a public room.');await hostRoom()}};
 $('mpstart').onclick=()=>{if(!mp||!mp.host)return;if(!enGate(t=>{$('mpwait').textContent=t}))return;{const gu=rmPeers().filter(p=>!p.isMe&&p.role!=='host'&&!p.sp&&typeof p.nm==='string');if(gu.some(p=>!p.rd)&&!(mp.warnUntil&&Date.now()<mp.warnUntil)){mp.warnUntil=Date.now()+4000;mpRender();return}}mp.warnUntil=0;mp.qt=Date.now();setG({...mp.g,ph:'q',qi:0});updateRoomListing('play')};
-$('mpagain').onclick=()=>{if(!mp)return;
- if(!mp.host){mp.ready=!mp.ready;syncSelf();sfx.coin();mpRender();return}
- if(!enGate(t=>{$('mpagainnote').textContent=t}))return;
- const c=mp.cfg;if(!c||!Array.isArray(c.pool)||!c.pool.length){$('mpagainnote').textContent='The room settings are missing, so leave and host a new room.';return}
- const g=mp.g||{};mp.qt=Date.now();
- setG({...g,ph:'q',qi:0,ids:shuffle(c.pool).slice(0,c.n).sort((a,b)=>dif(Q[a])-dif(Q[b])),tl:c.t,rnd:(g.rnd||1)+1});
- updateRoomListing('play')};
+$('mpagain').onclick=()=>{if(!mp||!mp.host)return;const c=mp.cfg;setG({ph:'lobby',qi:0,ids:shuffle(c.pool).slice(0,c.n).sort((a,b)=>dif(Q[a])-dif(Q[b])),tl:c.t});updateRoomListing('open')};
 $('mpleave').onclick=()=>{const b=$('mpleave');if(mp&&(mp.ph==='q'||mp.ph==='rev')&&!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Leave now? Tap again';setTimeout(()=>{b.classList.remove('sure');b.textContent='🚪 Leave room'},3500);return}b.classList.remove('sure');b.textContent='🚪 Leave room';mpLeave('')};
 $('mpleave2').onclick=()=>mpLeave('');
-$('mpready').onclick=()=>{if(!mp||mp.host)return;if(!mp.ready&&!enGate(t=>{$('mpwait').textContent=t}))return;mp.ready=!mp.ready;syncSelf();sfx.coin();mpRender()};
+$('mpready').onclick=()=>{if(!mp||mp.host)return;if(!mp.ready&&!enGate(t=>{$('mpwait').textContent=t}))return;mp.ready=!mp.ready;pres(room,{rd:mp.ready?1:null});sfx.coin();mpRender()};
 $('theme').onclick=()=>{const r=document.documentElement;const d=getComputedStyle(r).getPropertyValue('--bg').trim()==='#110f29';r.setAttribute('data-theme',d?'light':'dark')};
-
-/* No socket to heal any more. Catch up right away when the tab comes back. */
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mp){mp.nextPoll=0;pollOnce();mpRender()}});
 </script>
 </body>
 </html>

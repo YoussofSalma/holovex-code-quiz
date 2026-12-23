@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Check a questions file · Code Quiz Party</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ff;--sf:#fff;--ink:#1b1740;--mut:#6b6794;--ac:#5b3df5;--acink:#fff;--gold:#ffb800;--good:#12a05c;--bad:#e5384f;--ln:#d9d4f7;--code:#17143a;--codeink:#e9e6ff}
+@media (prefers-color-scheme:dark){:root{--bg:#110f29;--sf:#1c1946;--ink:#f1eeff;--mut:#a29ed0;--ac:#9a86ff;--acink:#110f29;--gold:#ffc933;--good:#35d08a;--bad:#ff6b81;--ln:#34306b;--code:#0a091c}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 18px 48px}
+h1{font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.1;margin:.4em 0 .3em;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.05rem;margin:1.6em 0 .5em;font-weight:700}
+p{margin:0 0 1em;color:var(--mut)}
+b,strong{color:var(--ink)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--gold);color:#1b1740;border:0;border-radius:14px;padding:14px 26px;font-weight:800;font-size:1.05rem}
+.ghost{background:none;border:1px solid var(--ln);border-radius:999px;padding:7px 15px;color:var(--mut)}
+.drop{border:3px dashed var(--ln);border-radius:20px;background:var(--sf);padding:26px 18px;text-align:center}
+.drop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--sf))}
+.drop b{display:block;font-size:1.1rem;margin-bottom:.3em}
+textarea{width:100%;background:var(--code);color:var(--codeink);border:2px solid var(--ln);border-radius:14px;padding:14px;font:400 13px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;resize:vertical;min-height:150px}
+textarea:focus-visible{outline:3px solid var(--gold)}
+pre{background:var(--code);color:var(--codeink);border-radius:14px;padding:14px;overflow-x:auto;font:400 13px/1.65 "JetBrains Mono",ui-monospace,Consolas,monospace;margin:0}
+ol#list{margin:0;padding-left:26px;font:400 13px/1.7 "JetBrains Mono",ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+ol#list li{margin:0 0 6px}
+.verdict{border-radius:16px;padding:14px 16px;font-weight:700;margin:0 0 14px;border:2px solid var(--ln);background:var(--sf)}
+.verdict.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--sf))}
+.verdict.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--sf))}
+.verdict small{display:block;font-weight:500;color:var(--mut);margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+[hidden]{display:none!important}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.pill{background:var(--sf);border:2px solid var(--ln);border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:color-mix(in srgb,var(--ac) 12%,transparent);padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<main>
+<h1>Check a questions file</h1>
+<p>This page uses the same checker the game itself uses before it starts, so what you see here is exactly what the game will see. Nothing is uploaded anywhere: the file never leaves this browser tab.</p>
+
+<div class="drop" id="drop">
+  <b>Drop questions.json here</b>
+  <span style="color:var(--mut)">or</span>
+  <div class="row" style="justify-content:center">
+    <label class="go" for="pick" style="display:inline-block">Choose a file</label>
+    <input type="file" id="pick" accept=".json,application/json,text/plain" hidden>
+  </div>
+</div>
+
+<h2>Or paste it</h2>
+<p>Handy when a friend sends the file in a chat message. Paste the whole thing, braces and all.</p>
+<textarea id="paste" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{ "questions": [ ... ] }' aria-label="Paste the questions file here"></textarea>
+<div class="row"><button class="go" id="checkpaste">Check what I pasted</button><button class="ghost" id="clear">Clear</button></div>
+
+<section id="result" hidden>
+  <h2 id="rhead">Result</h2>
+  <div class="verdict" id="verdict"></div>
+  <div class="stat" id="stats"></div>
+  <div id="probs" hidden>
+    <h2>Every problem, in file order</h2>
+    <ol id="list"></ol>
+    <div class="row"><button class="ghost" id="copy">Copy this list</button><span id="copied" style="color:var(--good);font-weight:700"></span></div>
+  </div>
+</section>
+
+<h2>What a question looks like</h2>
+<p>Copy this block, change the values, and you have a new question. Only <code>id</code>, <code>lang</code>, <code>cat</code>, <code>q</code>, <code>options</code>, <code>answer</code> and <code>why</code> are required.</p>
+<pre>{
+  "id": "py-lib-101",
+  "lang": "py", "cat": "lib",
+  "code": "import math\nprint(math.sqrt(16))",
+  "q": "What does this print?",
+  "options": ["4.0", "4", "16", "Error"],
+  "answer": 0,
+  "why": "math.sqrt returns a float, so 16 comes back as 4.0.",
+  "fix": {"ask": "Write the line that prints the square root of 16.", "answer": "print(math.sqrt(16))"},
+  "difficulty": 2
+}</pre>
+<p style="margin-top:1em"><code>answer</code> counts from 0: 0 is the first option, 3 the fourth. Leave <code>difficulty</code> out and the game works it out from the question.</p>
+<p><code>lang</code> is one of <code>py js java cpp c sql html ard esp cs</code>. <code>cat</code> is one of <code>out fn lib con ds alg hw bin</code>.</p>
+</main>
+<script src="validate-questions.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function check(text,name){
+    var bank;
+    try{bank=JSON.parse(text)}catch(e){
+      show([],'bad','That is not valid JSON','<b>'+esc(name)+'</b> cannot be read at all: '+esc(e.message)+'.<small>Usually one missing comma or quote. A JSON checker in your editor will point at the line.</small>');
+      return;
+    }
+    var problems=CQPValidate(bank,name);
+    var n=bank&&Array.isArray(bank.questions)?bank.questions.length:0;
+    if(problems.length){
+      var head=problems.length+(problems.length===1?' problem':' problems')+' in '+n+(n===1?' question':' questions');
+      show(CQPValidate.report(problems,name),'bad',head,'<b>'+esc(name)+'</b> is not usable as it is. The game would refuse to start and show this same list.<small>Fix every line above and check again. Nothing is ever dropped silently.</small>');
+    }else{
+      show([],'ok','Looks good: '+n+(n===1?' question':' questions')+' and no problems','<b>'+esc(name)+'</b> will load. The game will start with it.');
+    }
+  }
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function show(lines,kind,head,verdict){
+    $('result').hidden=false;
+    $('verdict').className='verdict '+kind;
+    $('verdict').innerHTML=verdict;
+    var ol=$('list');ol.replaceChildren();
+    lines.forEach(function(t){var li=document.createElement('li');li.textContent=t;ol.appendChild(li)});
+    $('probs').hidden=!lines.length;
+    $('rhead').textContent=head;
+    $('copied').textContent='';
+    $('result').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function readFile(f){
+    if(!f)return;
+    if(!/\.json$/i.test(f.name)&&!/json/.test(f.type)){/* still try: some phones send text/plain */}
+    var r=new FileReader();
+    r.onload=function(){$('paste').value='';check(String(r.result),f.name)};
+    r.onerror=function(){show([],'bad','That file could not be read','<b>'+esc(f.name)+'</b> could not be opened by the browser. Try the paste box instead.')};
+    r.readAsText(f);
+  }
+  $('pick').onchange=function(e){readFile(e.target.files&&e.target.files[0])};
+  var dz=$('drop');
+  ['dragenter','dragover'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add('over')})});
+  ['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove('over')})});
+  dz.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];readFile(f)});
+  $('checkpaste').onclick=function(){
+    var t=$('paste').value.trim();
+    if(!t){show([],'bad','Nothing to check','The paste box is empty.');return}
+    check(t,'the pasted file');
+  };
+  $('clear').onclick=function(){$('paste').value='';$('result').hidden=true};
+  $('copy').onclick=function(){
+    var t=Array.prototype.map.call($('list').children,function(li){return li.textContent}).join('\n');
+    var done=function(){$('copied').textContent='Copied'};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fallback);
+    else fallback();
+    function fallback(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){$('copied').textContent='Select the list and copy it by hand'}ta.remove()}
+  };
+})();
+</script>
+</body>
+</html>
